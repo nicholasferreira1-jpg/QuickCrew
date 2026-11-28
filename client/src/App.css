@@ -10,7 +10,7 @@ body {
     margin: 0 auto;
     padding: 24px;
 }
-
+ /* Post Job*/
 .post-job-form {
     display: flex;
     flex-direction: column;
@@ -57,6 +57,7 @@ body {
     color: #b3261e;
 }
 
+/* List of posted jobs*/
 .job-list {
     list-style: none;
     padding: 0;
@@ -89,4 +90,58 @@ body {
     color: #1e7b34;
     font-size: 0.85rem;
     font-weight: bold;
+}
+
+/* Claim a spot*/ 
+
+.worker-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.worker-name input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.job-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.job-actions button {
+    background-color: #1f6f5c;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.job-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.job-full {
+    color: #666;
+    font-weight: bold;
+}
+
+.job-status.filled {
+    background-color: #eee;
+    color: #555;
+}
+
+.claimed-by {
+    color: #555;
+    font-size: 0.9rem;
 }
