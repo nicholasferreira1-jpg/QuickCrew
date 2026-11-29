@@ -45,3 +45,19 @@ export async function claimSpot(jobId, workerName) {
 
     return data;
 }
+
+export async function reviewClaim(claimId, action) {
+    const response = await fetch(`${API_BASE_URL}/claims/${claimId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || 'Could not update this claim.');
+    }
+
+    return data;
+}
