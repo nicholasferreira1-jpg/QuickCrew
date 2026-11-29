@@ -19,7 +19,7 @@ async function createJob(data) {
 async function getAllJobs() {
     return Job.findAll({
         include: [{ model: Claim, as: 'claims' }],
-        order: [['date', 'ASC'], [{model: Claim, as: 'claim'}, 'createdAt', 'ASC']]
+        order: [['date', 'ASC'], [{ model: Claim, as: 'claims'}, 'createdAt', 'ASC']]
 
     });
 }

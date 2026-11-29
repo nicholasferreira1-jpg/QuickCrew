@@ -1,7 +1,7 @@
 const { Transaction } = require('sequelize');
 const sequelize = require('../config/database');
 const { Job, Claim } = require('../models');
-const { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, getWaitlistSpot } = require('./claimRules');
+const { canClaimSpot, getClaimStatus, getJobStatus, getWaitlistSpot } = require('./claimRules');
 function createError(status, message) {
     const error = new Error(message);
     error.status = status;
@@ -18,7 +18,7 @@ async function claimSpot(jobId, workerName) {
 
         // Read the current claims inside the lock, so the count is always up to date
 
-        const claims = await Claim.findAll({ where: { jobId }, order: [['createAt', 'ASC'], ['id', 'ASC']], transaction: t });
+        const claims = await Claim.findAll({ where: { jobId }, order: [['createdAt', 'ASC'], ['id', 'ASC']], transaction: t });
 
         const ruleError = canClaimSpot(job, claims, workerName);
         if (ruleError) {
