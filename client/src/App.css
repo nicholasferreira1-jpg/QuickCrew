@@ -118,6 +118,16 @@ body {
     font-weight: bold;
 }
 
+.job-status.open {
+    background-color: #e6f4ea;
+    color: #1e7b34;
+}
+
+.job-status.pending-approval {
+    background-color: #fff4e0;
+    color: #8a5a00;
+}
+
 .job-status.filled {
     background-color: #eee;
     color: #555;
@@ -235,4 +245,15 @@ body {
 .review-buttons button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+/*  Job Status: Open, Pending, Filled  */
+
+.job-summary {
+    font-weight: bold;
+    color: #444;
+}
+
+.job-filled-note {
+    color: #666;
+    font-weight: bold;
 }

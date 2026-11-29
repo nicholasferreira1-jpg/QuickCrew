@@ -12,6 +12,9 @@ function countSpotsTaken(claims) {
     return claims.filter(isHoldingSpot).length;
 }
 
+function countByStats(claims,status) {
+    return claims.filter(claim => claim.status === status).length;
+}
 // Makes names comparable: ignores capital letters and extra spaces
 function normalizeName(name) {
     return (name || '').trim().toLowerCase();
@@ -56,9 +59,16 @@ function getWaitlistSpot(claims, workerName) {
     return index == -1 ? null : index + 1
 
 }
-
-function getJobStatus(job, claims) {
-    return countSpotsTaken(claims) >= job.spotsNeeded ? 'Filled' : 'Open';
+// Counts approved, pending, open and waitlisted spots
+function getJobSummary(job, claims) {
+    const approved = countByStats(claims, 'approved');
+    const pending = countByStats(claims, 'pending');
+    return{
+        approved,
+        pending,
+        open: Math.max(job.spotsNeeded - approved - pending, 0),
+        waitlisted: countByStats(claims, 'waitlisted'),
+    }
 }
 
 // Decides whether the owner can approve or decline this claim.
@@ -79,4 +89,17 @@ function getNextInLine(claims) {
     return claims.find(claim => claim.status === 'waitlisted') || null;
 }
 
-module.exports = { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, canReviewClaim, getNextInLine };
+// Open: at least one spot isn't held.
+// Pending Approval: every spot is held, but not every worker is approved.
+// Filled: every spot is held by an approved worker.
+function getJobStatus(job,claims){
+    if(countByStats(claims,'approved') >= job.spotsNeeded) {
+        return 'Filled';
+    }
+    if(countSpotsTaken(claims) >= job.spotsNeeded) {
+        return 'Pending Approval';
+    }
+    return 'Open';
+}
+
+module.exports = { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, canReviewClaim, getNextInLine, getJobSummary };
