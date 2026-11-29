@@ -1,8 +1,7 @@
 const { Transaction } = require('sequelize');
 const sequelize = require('../config/database');
 const { Job, Claim } = require('../models');
-const { canClaimSpot, getJobStatus } = require('./claimRules');
-
+const { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, getWaitlistSpot } = require('./claimRules');
 function createError(status, message) {
     const error = new Error(message);
     error.status = status;
@@ -19,7 +18,7 @@ async function claimSpot(jobId, workerName) {
 
         // Read the current claims inside the lock, so the count is always up to date
 
-        const claims = await Claim.findAll({ where: { jobId }, transaction: t });
+        const claims = await Claim.findAll({ where: { jobId }, order: [['createAt', 'ASC'], ['id', 'ASC']], transaction: t });
 
         const ruleError = canClaimSpot(job, claims, workerName);
         if (ruleError) {
@@ -27,14 +26,17 @@ async function claimSpot(jobId, workerName) {
             const hasName = (workerName || '').trim() !== '';
             throw createError(hasName ? 409 : 400, ruleError);
         }
-        const claim = await Claim.create({ jobId, workerName: workerName.trim() }, { transaction: t });
 
-        // Mark the job Filled if this was the last spot
+        const status = getClaimStatus(job, claims);
+        const claim = await Claim.create({ jobId, workerName: workerName.trim(), status }, { transaction: t });
 
-        job.status = getJobStatus(job, [...claims, claim]);
+        const allClaims = [...claims, claim];
+        job.status = getJobStatus(job, allClaims);
         await job.save({ transaction: t });
 
-        return { claim, job };
+        const waitlistPosition = getWaitlistSpot(allClaims, claim.workerName);
+
+        return { claim, job, waitlistPosition };
     })
 }
 
