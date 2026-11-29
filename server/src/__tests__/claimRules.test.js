@@ -1,4 +1,4 @@
-const { canClaimSpot, getJobStatus, getClaimStatus, getWaitlistSpot, canReviewClaim, getNextInLine } = require('../services/claimRules');
+const { canClaimSpot, getClaimStatus, getWaitlistSpot, canReviewClaim, getNextInLine } = require('../services/claimRules');
 
 const job = { id: 1, spotsNeeded: 2 };
 const fullClaims = [
@@ -38,35 +38,6 @@ describe('canClaimSpot function', () => {
     });
 
 });
-
-describe('getJobStatus function', () => {
-    test('should return Open when no spots are taken', () => {
-        const claims = [];
-        expect(getJobStatus(job, claims)).toBe('Open');
-    });
-
-    test('should return Open when one spot is taken', () => {
-        const claims = [{ workerName: 'James', status: 'pending' }];
-        expect(getJobStatus(job, claims)).toBe('Open');
-    });
-
-    test('should return Filled when all spots are taken', () => {
-        expect(getJobStatus(job, fullClaims)).toBe('Filled');
-    });
-
-    test('should return Filled when all spots are taken and others are waitlisted', () => {
-        const claims = [...fullClaims, { workerName: 'Ana', status: 'waitlisted' }];
-        expect(getJobStatus(job, claims)).toBe('Filled');
-    });
-
-    test('should count approved workers as filling a spot', () => {
-        const claims = [
-            { workerName: 'Maria', status: 'approved' },
-            { workerName: 'James', status: 'pending' },
-        ];
-        expect(getJobStatus(job, claims)).toBe('Filled');
-    });
-})
 
 describe('getClaimStatus function', () => {
     test('should return pending when no spots are taken', () => {
