@@ -61,4 +61,22 @@ function getJobStatus(job, claims) {
     return countSpotsTaken(claims) >= job.spotsNeeded ? 'Filled' : 'Open';
 }
 
-module.exports = { canClaimSpot, getJobStatus, getClaimStatus, getWaitlistSpot };
+// Decides whether the owner can approve or decline this claim.
+function canReviewClaim(claim) {
+    if (claim.status === 'waitlisted') {
+        return ' Only workers holding a spot can be reviewed. ';
+    }
+
+    if (claim.status !== 'pending') {
+        return ' This claim has already been reviewed. '
+    }
+
+    return null;
+}
+
+// Returns the first waitlisted claim (next in line), or null if nobody is waiting.
+function getNextInLine(claims) {
+    return claims.find(claim => claim.status === 'waitlisted') || null;
+}
+
+module.exports = { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, canReviewClaim, getNextInLine };

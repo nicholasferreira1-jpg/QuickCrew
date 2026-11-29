@@ -17,4 +17,20 @@ async function postClaim(req, res) {
     }
 }
 
-module.exports = { postClaim };
+async function handleReviewClaim(req, res) {
+    try{
+        const claimId = Number(req.params.id);
+        const result = await claimService.reviewClaim(claimId, req.body.action);
+        res.json(result);
+    }   catch (error) {
+        if( error.status) {
+            return res.status(error.status).json({ error: error.message});
+
+        }
+        console.error(error);
+        res.status(500).json({ error: 'Something went wrong. Please try again.'});
+    }
+
+}
+
+module.exports = { postClaim, handleReviewClaim };

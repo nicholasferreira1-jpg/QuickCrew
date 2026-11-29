@@ -1,3 +1,4 @@
+/*  Page layout  */
 body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -10,7 +11,31 @@ body {
     margin: 0 auto;
     padding: 24px;
 }
- /* Post Job*/
+
+/*  Header and role switch  */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.role-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.role-switch select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+/*  Post a job form  */
 .post-job-form {
     display: flex;
     flex-direction: column;
@@ -47,6 +72,7 @@ body {
     cursor: not-allowed;
 }
 
+/*  Messages  */
 .success-message {
     color: #1e7b34;
     font-weight: bold;
@@ -57,7 +83,7 @@ body {
     color: #b3261e;
 }
 
-/* List of posted jobs*/
+/*  Job list and cards  */
 .job-list {
     list-style: none;
     padding: 0;
@@ -92,8 +118,12 @@ body {
     font-weight: bold;
 }
 
-/* Claim a spot*/ 
+.job-status.filled {
+    background-color: #eee;
+    color: #555;
+}
 
+/*  Worker view: claiming a spot  */
 .worker-name {
     display: flex;
     align-items: center;
@@ -131,17 +161,7 @@ body {
     cursor: not-allowed;
 }
 
-.job-status.filled {
-    background-color: #eee;
-    color: #555;
-}
-
-.claimed-by {
-    color: #555;
-    font-size: 0.9rem;
-}
-
-/*  Waitlist Button */
+/*  Waitlist  */
 .waitlist {
     color: #8a5a00;
     font-size: 0.9rem;
@@ -149,4 +169,70 @@ body {
 
 .job-actions .waitlist-btn {
     background-color: #f28c28;
-} 
+}
+
+/*  Workers holding a spot  */
+.spot-holders {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.spot-holder {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.spot-holder .worker {
+    font-weight: bold;
+}
+
+.claim-status {
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.claim-status.pending {
+    background-color: #fff4e0;
+    color: #8a5a00;
+}
+
+.claim-status.approved {
+    background-color: #e6f4ea;
+    color: #1e7b34;
+}
+
+/*  Owner view: approve and decline  */
+.review-buttons {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.review-buttons button {
+    border: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+}
+
+.approve-btn {
+    background-color: #1f6f5c;
+}
+
+.decline-btn {
+    background-color: #b3261e;
+}
+
+.review-buttons button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
