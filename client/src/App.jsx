@@ -10,6 +10,8 @@ function App() {
   const [loadError, setLoadError] = useState('');
   const [workerName, setWorkerName] = useState('');
 
+  const [role, setRole] = useState('worker');
+
   async function loadJobs() {
     try {
       setLoadError('');
@@ -28,23 +30,37 @@ function App() {
   }, []);
   return (
     <main className="app">
-      <h1>QuickCrew</h1>
-      <PostJobForm onJobPosted={loadJobs} />
-      <section>
-        <h2>Open Jobs</h2>
-        <div className='worker-name'>
-          <label htmlFor='worker-name'>Claimimg as</label>
-          <input 
-            id='worker-name'
-            placeholder='Your name'
-            value={workerName}
-            onChange={event => setWorkerName(event.target.value)}
-            />
+      <header className="app-header">
+
+        <h1>QuickCrew</h1>
+
+        <div className="role-switch">
+          <label htmlFor="role">Viewing as</label>
+          <select id="role" value={role} onChange={event => setRole(event.target.value)}>
+            <option value="worker">Worker</option>
+            <option value="owner">Business Owner</option>
+          </select>
         </div>
+      </header>
+      {role === 'owner' && <PostJobForm onJobPosted={loadJobs} />}
+      <section>
+        <h2>{role === 'owner' ? 'Posted Jobs' : 'Open Jobs'}</h2>
+        {role === 'worker' && (
+          <div className='worker-name'>
+            <label htmlFor='worker-name'>Claimimg as</label>
+            <input
+              id='worker-name'
+              placeholder='Your name'
+              value={workerName}
+              onChange={event => setWorkerName(event.target.value)}
+            />
+          </div>
+        )}
 
         {isLoading && <p>Loading jobs...</p>}
         {loadError && <p className="error-message">{loadError}</p>}
-        {!isLoading && !loadError && (<JobList jobs={jobs} workerName={workerName} onClaimed={loadJobs} /> )}
+        {!isLoading && !loadError && (
+          <JobList jobs={jobs} role={role} workerName={workerName} onClaimed={loadJobs} />)}
       </section>
     </main>
   )
