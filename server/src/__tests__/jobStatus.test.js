@@ -1,4 +1,4 @@
-const { getJobStatus, getSpotSummary } = require('../src/services/claimRules');
+const { getJobStatus, getJobSummary } = require('../services/claimRules');
 
 const job = { id: 1, spotsNeeded: 2 };
 
@@ -56,14 +56,14 @@ describe('getJobStatus function', () => {
     });
 });
 
-describe('getSpotSummary function', () => {
+describe('getJobSummary function', () => {
     test('should show all spots open when there are no claims', () => {
-        expect(getSpotSummary(job, [])).toEqual({ approved: 0, pending: 0, open: 2, waitlisted: 0 });
+        expect(getJobSummary(job, [])).toEqual({ approved: 0, pending: 0, open: 2, waitlisted: 0 });
     });
 
     test('should count approved, pending and open spots', () => {
         const claims = [{ workerName: 'Maria', status: 'approved' }];
-        expect(getSpotSummary(job, claims)).toEqual({ approved: 1, pending: 0, open: 1, waitlisted: 0 });
+        expect(getJobSummary(job, claims)).toEqual({ approved: 1, pending: 0, open: 1, waitlisted: 0 });
     });
 
     test('should count waitlisted workers separately from spots', () => {
@@ -73,7 +73,7 @@ describe('getSpotSummary function', () => {
             { workerName: 'Ana', status: 'waitlisted' },
             { workerName: 'Leo', status: 'waitlisted' },
         ];
-        expect(getSpotSummary(job, claims)).toEqual({ approved: 1, pending: 1, open: 0, waitlisted: 2 });
+        expect(getJobSummary(job, claims)).toEqual({ approved: 1, pending: 1, open: 0, waitlisted: 2 });
     });
 
     test('should not count declined workers', () => {
@@ -81,6 +81,6 @@ describe('getSpotSummary function', () => {
             { workerName: 'Maria', status: 'declined' },
             { workerName: 'James', status: 'pending' },
         ];
-        expect(getSpotSummary(job, claims)).toEqual({ approved: 0, pending: 1, open: 1, waitlisted: 0 });
+        expect(getJobSummary(job, claims)).toEqual({ approved: 0, pending: 1, open: 1, waitlisted: 0 });
     });
 });
