@@ -2,6 +2,7 @@
 // Controllers call these functions instead of talking to the database directly.
 const { validateJobData } = require('./jobValidator');
 const { Job, Claim } = require('../models');
+const { getJobSummary } = require('./claimRules');
 
 async function createJob(data) {
     const errors = validateJobData(data);
@@ -17,11 +18,17 @@ async function createJob(data) {
 }
 
 async function getAllJobs() {
-    return Job.findAll({
+    const jobs = await Job.findAll({
         include: [{ model: Claim, as: 'claims' }],
         order: [['date', 'ASC'], [{ model: Claim, as: 'claims'}, 'createdAt', 'ASC']]
 
     });
+
+    return jobs.map(job => {
+        const data = job.toJSON();
+        data.summary = getJobSummary(data,data.claims);
+        return data;
+    })
 }
 
 module.exports = { createJob, getAllJobs };
