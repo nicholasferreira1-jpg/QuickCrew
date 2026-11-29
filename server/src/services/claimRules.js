@@ -1,32 +1,64 @@
-// Business logic: rules for claiming a spot on a job.
+// Business logic: rules for claiming a spot on a job or joining the waitlist.
 // These functions only use plain data (no database), so they are easy to unit test.
 
+// Claims that are holding a spot. 'approved' will be used in FP-11.
+const SPOT_HOLDING_STATUSES = ['pending', 'approved'];
 
-function canClaimSpot(job, claims, workerName) {
-    const name = (workerName || '').trim();
-    
-    if(name === '') {
+function isHoldingSpot(claim) {
+    return SPOT_HOLDING_STATUSES.includes(claim.status);
+}
+
+function countSpotsTaken(claims) {
+    return claims.filter(isHoldingSpot).length;
+}
+
+// Makes names comparable: ignores capital letters and extra spaces
+function normalizeName(name) {
+    return (name || '').trim().toLowerCase();
+}
+
+// Decides whether a worker can claim. Returns null if allowed, or an error message.
+// A full job is allowed: the worker joins the waitlist instead.
+function canClaimSpot(job, claims, workerName) {    
+    if(normalizeName(workerName) === '') {
         return ' Unable to claim the spot without a Name. ' ;
     }
 
     const alreadyClaimed = claims.some(
-        claim => claim.workerName.trim().toLowerCase() === name.toLowerCase()
+        claim => normalizeName(claim.workerName) === normalizeName(workerName)
     );
     if (alreadyClaimed) {
         return ' Already claimed your spot. ';
     }
 
     // No spots left
-    if (claims.length >= job.spotsNeeded) {
-        return ' This job is full. ';
-    }
+    // No spots left gets removed because Waitlist option is being added.
+    // if (claims.length >= job.spotsNeeded) {
+    //     return ' This job is full. ';
+    // }
 
     return null;
 
 }
 
-function getJobStatus(job, claims) {
-    return claims.length >= job.spotsNeeded ? 'Filled' : 'Open';
+// Decides the status for a new claim: a spot if one is open, otherwise the waitlist
+function getClaimStatus(job, claims) {
+    return countSpotsTaken(claims) < job.spotsNeeded ? 'pending' : 'waitlisted';
 }
 
-module.exports = { canClaimSpot, getJobStatus };
+// Returns the workers place in line
+function getWaitlistSpot(claims, workerName) {
+    const waitlisted = claims.filter(claim => claim.status === 'waitlisted');
+    const index = waitlisted.findIndex(
+        claim => normalizeName(claim.workerName) === normalizeName(workerName)
+    );
+
+    return index == -1 ? null : index + 1
+
+}
+
+function getJobStatus(job, claims) {
+    return countSpotsTaken(claims) >= job.spotsNeeded ? 'Filled' : 'Open';
+}
+
+module.exports = { canClaimSpot, getJobStatus, getClaimStatus, getWaitlistSpot };

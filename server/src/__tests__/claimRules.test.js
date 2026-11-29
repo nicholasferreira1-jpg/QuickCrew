@@ -1,4 +1,4 @@
-const { canClaimSpot, getJobStatus , getClaimStatus, getWaitlistPosition} = require('../services/claimRules');
+const { canClaimSpot, getJobStatus , getClaimStatus, getWaitlistSpot} = require('../services/claimRules');
 
 const job = { id: 1, spotsNeeded: 2 };
 const fullClaims = [
@@ -14,11 +14,12 @@ describe('canClaimSpot function', () => {
 
     test('should not allow a worker to claim when the job is full', () => {
         const claims = [{ workerName: 'Maria'}, { workerName: 'James'}];
-        expect(canClaimSpot(job, claims, 'Jude')).toBeNulll();
+        expect(canClaimSpot(job, claims, 'Jude')).toBeNull();
     });
 
     test('should allow a worker when there is one spot left', () => {
-        expect(canClaimSpot(job, fullClaims, 'Maria')).toBeNull();
+        const claims = [{ workerName: 'James', status: 'pending' }];
+        expect(canClaimSpot(job, claims, 'Maria')).toBeNull();
     });
 
     test('should not allow the same worker to claim twice', () => {
@@ -49,8 +50,7 @@ describe('getJobStatus function', () => {
         expect(getJobStatus(job, claims)).toBe('Open');
     });
     test('should return Filled when all spots are taken', () => {
-        const claims = [{ workerName: 'Maria'}, { workerName: 'James'}];
-        expect(getJobStatus(job, claims)).toBe('Filled');
+        expect(getJobStatus(job, fullClaims)).toBe('Filled');
     });
 
     test('should return Filled when all spots are taken and others are waitlisted', () => {
@@ -75,10 +75,10 @@ describe('getClaimStatus function', () => {
     });
 });
 
-describe('getWaitlistPosition function', () => {
+describe('getWaitlistSpot function', () => {
     test('should return 1 for the first waitlisted worker', () => {
         const claims = [...fullClaims, { workerName: 'Ana', status: 'waitlisted' }];
-        expect(getWaitlistPosition(claims, 'Ana')).toBe(1);
+        expect(getWaitlistSpot(claims, 'Ana')).toBe(1);
     });
 
     test('should return 2 for the second waitlisted worker', () => {
@@ -87,11 +87,11 @@ describe('getWaitlistPosition function', () => {
             { workerName: 'Ana', status: 'waitlisted' },
             { workerName: 'Leo', status: 'waitlisted' },
         ];
-        expect(getWaitlistPosition(claims, 'Leo')).toBe(2);
+        expect(getWaitlistSpot(claims, 'Leo')).toBe(2);
     });
 
     test('should return null for a worker who is holding a spot', () => {
         const claims = [...fullClaims, { workerName: 'Ana', status: 'waitlisted' }];
-        expect(getWaitlistPosition(claims, 'Maria')).toBeNull();
+        expect(getWaitlistSpot(claims, 'Maria')).toBeNull();
     });
 });
