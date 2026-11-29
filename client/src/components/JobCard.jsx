@@ -15,6 +15,9 @@ function jobCard({ job, role, workerName, onClaimed }) {
     const spotHolders = claims.filter(claim => spotHoldingStats.includes(claim.status));
     const waitlist = claims.filter(claim => claim.status === 'waitlisted');
     const isFull = spotHolders.length >= job.spotsNeeded;
+    const summary = job.sumamry || { approved: 0, pending: 0, open: job.spotsNeeded, waitlisted: 0 }
+    const isFilled = job.status === 'Filled';
+    const statusClass = job.status.toLowerCase().replace('','-')
 
     async function handleClaim() {
         setMessage('');
@@ -78,8 +81,11 @@ function jobCard({ job, role, workerName, onClaimed }) {
             <p>{job.businessName}</p>
             <p>{job.date} at {job.startTime}</p>
             <p>${job.payPerHour}/hour - {job.hours} hours - {job.location}</p>
-            <p>{spotHolders.length} of {job.spotsNeeded} spots filled</p>
-
+            <p className="job-summary">
+                {summary.approved} approved · {summary.pending} pending · {summary.open} open
+                {summary.waitlisted > 0 && ` · ${summary.waitlisted} waiting`}
+            </p>
+            
             {spotHolders.length > 0 && (
                 <ul className="spot-holders">
                     {spotHolders.map(claim => (
@@ -121,9 +127,9 @@ function jobCard({ job, role, workerName, onClaimed }) {
             )}
 
             <div className="job-actions">
-                <span className={isFull ? 'job-status filled' : 'job-status'}>{job.status}</span>
+                <span className={`job-status ${statusClass}`}>{job.status}</span>
 
-                {role === 'worker' && (
+                {role === 'worker' && !isFilled && (
                     <button
                         className={isFull ? 'waitlist-btn' : ''}
                         onClick={handleClaim}
@@ -131,6 +137,10 @@ function jobCard({ job, role, workerName, onClaimed }) {
                     >
                         {getButtonText()}
                     </button>
+                )}
+
+                {role === 'worker' && isFilled && (
+                    <span className="job-filled-note">This job is filled.</span>
                 )}
             </div>
 
