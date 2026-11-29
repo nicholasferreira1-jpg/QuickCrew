@@ -131,11 +131,6 @@ body {
     cursor: not-allowed;
 }
 
-.job-full {
-    color: #666;
-    font-weight: bold;
-}
-
 .job-status.filled {
     background-color: #eee;
     color: #555;
@@ -145,3 +140,13 @@ body {
     color: #555;
     font-size: 0.9rem;
 }
+
+/*  Waitlist Button */
+.waitlist {
+    color: #8a5a00;
+    font-size: 0.9rem;
+}
+
+.job-actions .waitlist-btn {
+    background-color: #f28c28;
+} 
