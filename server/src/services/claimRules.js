@@ -22,26 +22,16 @@ function normalizeName(name) {
 
 // Decides whether a worker can claim. Returns null if allowed, or an error message.
 // A full job is allowed: the worker joins the waitlist instead.
-function canClaimSpot(job, claims, workerName) {    
-    if(normalizeName(workerName) === '') {
-        return ' Unable to claim the spot without a Name. ' ;
+function canClaimSpot(job, claims, worker) {
+    if (!worker || !worker.id) {
+        return 'Please sign in to claim a spot.';
     }
 
-    const alreadyClaimed = claims.some(
-        claim => normalizeName(claim.workerName) === normalizeName(workerName)
-    );
-    if (alreadyClaimed) {
+    if (claims.some(claim => claim.workerId === worker.id)) {
         return ' Already claimed your spot. ';
     }
 
-    // No spots left
-    // No spots left gets removed because Waitlist option is being added.
-    // if (claims.length >= job.spotsNeeded) {
-    //     return ' This job is full. ';
-    // }
-
     return null;
-
 }
 
 // Decides the status for a new claim: a spot if one is open, otherwise the waitlist
@@ -50,15 +40,12 @@ function getClaimStatus(job, claims) {
 }
 
 // Returns the workers place in line
-function getWaitlistSpot(claims, workerName) {
+function getWaitlistSpot(claims, workerId) {
     const waitlisted = claims.filter(claim => claim.status === 'waitlisted');
-    const index = waitlisted.findIndex(
-        claim => normalizeName(claim.workerName) === normalizeName(workerName)
-    );
-
-    return index == -1 ? null : index + 1
-
+    const index = waitlisted.findIndex(claim => claim.workerId === workerId);
+    return index === -1 ? null : index + 1;
 }
+
 // Counts approved, pending, open and waitlisted spots
 function getJobSummary(job, claims) {
     const approved = countByStats(claims, 'approved');

@@ -1,13 +1,13 @@
-//Routes: connect each API endpoint to a controller function.
 const express = require('express');
-const { postJob, listJobs } = require('../controllers/jobController');
+const { postJob, listJobs, listMyJobs } = require('../controllers/jobController');
 const { postClaim } = require('../controllers/claimController');
+const { requireAuth, requirePermission } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.post('/', postJob);  // POST /api/jobs
-router.get('/', listJobs);  // GET  /api/jobs
-router.post('/:id/claim', postClaim);   // POST /api/jobs/:id/claim
-
+router.get('/', listJobs);
+router.get('/mine', requireAuth, requirePermission('canPostJobs'), listMyJobs);
+router.post('/', requireAuth, requirePermission('canPostJobs'), postJob);
+router.post('/:id/claim', requireAuth, requirePermission('canClaimJobs'), postClaim);
 
 module.exports = router;

@@ -1,51 +1,51 @@
-import { useState } from "react";
-import { claimSpot, reviewClaim } from "../services/api";
+import { useState } from 'react';
+import { claimSpot, reviewClaim } from '../services/api';
 
-const spotHoldingStats = ['pending', 'approved'];
+const SPOT_HOLDING_STATUSES = ['pending', 'approved'];
 
+const MY_CLAIM_MESSAGES = {
+    pending: 'You have a spot. Waiting for the owner to approve.',
+    approved: "You're approved for this job.",
+    declined: 'The owner chose someone else for this job.',
+};
 
-function jobCard({ job, role, workerName, onClaimed }) {
+function JobCard({ job, user, onChange }) {
     const [message, setMessage] = useState('');
     const [isError, setIsError] = useState(false);
-    const [isClaiming, setIsClaiming] = useState(false);
-    const [reviewingId, setReviewingId] = useState(null);
+    const [isWorking, setIsWorking] = useState(false);
 
-
+    const isOwner = user.role === 'owner';
     const claims = job.claims || [];
-    const spotHolders = claims.filter(claim => spotHoldingStats.includes(claim.status));
+    const spotHolders = claims.filter(claim => SPOT_HOLDING_STATUSES.includes(claim.status));
     const waitlist = claims.filter(claim => claim.status === 'waitlisted');
     const isFull = spotHolders.length >= job.spotsNeeded;
-    const summary = job.sumamry || { approved: 0, pending: 0, open: job.spotsNeeded, waitlisted: 0 }
     const isFilled = job.status === 'Filled';
-    const statusClass = job.status.toLowerCase().replace('','-')
+    const summary = job.summary || { approved: 0, pending: 0, open: job.spotsNeeded, waitlisted: 0 };
+    const statusClass = job.status.toLowerCase().replace(' ', '-');
+    const myClaim = isOwner ? null : claims.find(claim => claim.workerId === user.id);
 
     async function handleClaim() {
         setMessage('');
-        setIsClaiming(true);
+        setIsWorking(true);
 
         try {
-            const result = await claimSpot(job.id, workerName);
+            const result = await claimSpot(job.id);
             setIsError(false);
-
-            if (result.waitlistSpot) {
-                setMessage(`The job is full. You're #${result.waitlistPosition} on the waitlist.`);
-            } else {
-                setMessage('Spot claimed! The owner will review your claim.');
-            }
+            setMessage(result.waitlistPosition
+                ? `The job is full. You're #${result.waitlistPosition} on the waitlist.`
+                : 'Spot claimed! The owner will review your claim.');
         } catch (error) {
             setIsError(true);
             setMessage(error.message);
         } finally {
-            setIsClaiming(false);
-            onClaimed();
+            setIsWorking(false);
+            onChange();
         }
     }
 
-    // Owner: approve or decline a worker holding a spot
-
     async function handleReview(claim, action) {
         setMessage('');
-        setReviewingId(claim.id);
+        setIsWorking(true);
 
         try {
             const result = await reviewClaim(claim.id, action);
@@ -62,30 +62,30 @@ function jobCard({ job, role, workerName, onClaimed }) {
             setIsError(true);
             setMessage(error.message);
         } finally {
-            setReviewingId(null);
-            onClaimed();
+            setIsWorking(false);
+            onChange();
         }
-
     }
-    function getButtonText() {
 
-        if (isClaiming) {
-            return isFull ? 'Joining...' : ' Claiming...';
+    function getMyClaimMessage() {
+        if (myClaim.status === 'waitlisted') {
+            const place = waitlist.findIndex(claim => claim.id === myClaim.id) + 1;
+            return `You're #${place} on the waitlist.`;
         }
-        return isFull ? 'Join Waitlist' : 'Claim Spot';
+        return MY_CLAIM_MESSAGES[myClaim.status];
     }
 
     return (
         <li className="job-item">
             <h3>{job.title}</h3>
-            <p>{job.businessName}</p>
-            <p>{job.date} at {job.startTime}</p>
-            <p>${job.payPerHour}/hour - {job.hours} hours - {job.location}</p>
+            <p>{job.businessName} · {job.date} at {job.startTime}</p>
+            <p>${job.payPerHour}/hour · {job.hours} hours · {job.location}</p>
+
             <p className="job-summary">
                 {summary.approved} approved · {summary.pending} pending · {summary.open} open
                 {summary.waitlisted > 0 && ` · ${summary.waitlisted} waiting`}
             </p>
-            
+
             {spotHolders.length > 0 && (
                 <ul className="spot-holders">
                     {spotHolders.map(claim => (
@@ -96,21 +96,18 @@ function jobCard({ job, role, workerName, onClaimed }) {
                                 {claim.status === 'approved' ? 'Approved' : 'Pending approval'}
                             </span>
 
-                            {/* Only owners can approve or decline */}
-                            {role === 'owner' && claim.status === 'pending' && (
+                            {isOwner && claim.worker?.phone && (
+                                <a className="worker-phone" href={`tel:${claim.worker.phone}`}>
+                                    {claim.worker.phone}
+                                </a>
+                            )}
+
+                            {isOwner && claim.status === 'pending' && (
                                 <span className="review-buttons">
-                                    <button
-                                        className="approve-btn"
-                                        onClick={() => handleReview(claim, 'approve')}
-                                        disabled={reviewingId === claim.id}
-                                    >
+                                    <button className="approve-btn" onClick={() => handleReview(claim, 'approve')} disabled={isWorking}>
                                         Approve
                                     </button>
-                                    <button
-                                        className="decline-btn"
-                                        onClick={() => handleReview(claim, 'decline')}
-                                        disabled={reviewingId === claim.id}
-                                    >
+                                    <button className="decline-btn" onClick={() => handleReview(claim, 'decline')} disabled={isWorking}>
                                         Decline
                                     </button>
                                 </span>
@@ -122,24 +119,22 @@ function jobCard({ job, role, workerName, onClaimed }) {
 
             {waitlist.length > 0 && (
                 <p className="waitlist">
-                    Waitlist: {waitlist.map((claim, index) => `#${index + 1} ${claim.workerName}`).join(',')}
+                    Waitlist: {waitlist.map((claim, index) => `#${index + 1} ${claim.workerName}`).join(', ')}
                 </p>
             )}
 
             <div className="job-actions">
                 <span className={`job-status ${statusClass}`}>{job.status}</span>
 
-                {role === 'worker' && !isFilled && (
-                    <button
-                        className={isFull ? 'waitlist-btn' : ''}
-                        onClick={handleClaim}
-                        disabled={isClaiming}
-                    >
-                        {getButtonText()}
+                {!isOwner && myClaim && <span className="my-claim">{getMyClaimMessage()}</span>}
+
+                {!isOwner && !myClaim && !isFilled && (
+                    <button className={isFull ? 'waitlist-btn' : ''} onClick={handleClaim} disabled={isWorking}>
+                        {isFull ? 'Join Waitlist' : 'Claim Spot'}
                     </button>
                 )}
 
-                {role === 'worker' && isFilled && (
+                {!isOwner && !myClaim && isFilled && (
                     <span className="job-filled-note">This job is filled.</span>
                 )}
             </div>
@@ -148,7 +143,7 @@ function jobCard({ job, role, workerName, onClaimed }) {
                 <p className={isError ? 'error-message' : 'success-message'}>{message}</p>
             )}
         </li>
-    )
+    );
 }
 
-export default jobCard;
+export default JobCard;

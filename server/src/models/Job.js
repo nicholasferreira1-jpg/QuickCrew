@@ -6,6 +6,7 @@ const Job = sequelize.define('Job', {
     // For the MVP, jobs store the business name directly.
     // In Sprint 2 this becomes a link to the Businesses table.
     businessName: { type: DataTypes.STRING, allowNull: false },
+    businessId: { type: DataTypes.INTEGER },
     title: { type: DataTypes.STRING, allowNull: false },
     date: { type: DataTypes.DATEONLY, allowNull: false },
     startTime: { type: DataTypes.STRING, allowNull: false },

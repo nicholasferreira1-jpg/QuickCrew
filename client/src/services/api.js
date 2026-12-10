@@ -1,63 +1,49 @@
-// Handles all requests to the QuickCrew backend API.
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const TOKEN_KEY = 'quickcrewToken';
 
-export async function fetchJobs() {
-    const response = await fetch(`${API_BASE_URL}/jobs`);
-
-    if (!response.ok) {
-        throw new Error('Failed to load jobs');
-    }
-
-    return response.json();
+export function getToken() {
+    return localStorage.getItem(TOKEN_KEY);
 }
 
-export async function createJob(jobData) {
-    const response = await fetch(`${API_BASE_URL}/jobs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(jobData),
+export function saveToken(token) {
+    localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearToken() {
+    localStorage.removeItem(TOKEN_KEY);
+}
+
+// Every request goes through here, so the token and error handling live in one place
+async function request(path, { method = 'GET', body } = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = getToken();
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        // Pass the validation messages from the backend to the form
-        const error = new Error('Failed to create job');
-        error.details = data.errors || [data.error || 'Something went wrong.'];
+        const error = new Error(data.error || 'Something went wrong. Please try again.');
+        error.status = response.status;
+        error.details = data.errors || [error.message];
         throw error;
     }
 
     return data;
 }
 
-export async function claimSpot(jobId, workerName) {
-    const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/claim`, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ workerName}),
-    })
-
-    const data = await response.json();
-
-    if(!response.ok) {
-        throw new Error(data.error || 'Could  not claim this spot.');
-    }
-
-    return data;
-}
-
-export async function reviewClaim(claimId, action) {
-    const response = await fetch(`${API_BASE_URL}/claims/${claimId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.error || 'Could not update this claim.');
-    }
-
-    return data;
-}
+export const signUp = (userData) => request('/auth/signup', { method: 'POST', body: userData });
+export const signIn = (email, password) => request('/auth/login', { method: 'POST', body: { email, password } });
+export const fetchCurrentUser = () => request('/auth/me');
+export const fetchJobs = () => request('/jobs');
+export const fetchMyJobs = () => request('/jobs/mine');
+export const createJob = (jobData) => request('/jobs', { method: 'POST', body: jobData });
+export const claimSpot = (jobId) => request(`/jobs/${jobId}/claim`, { method: 'POST' });
+export const reviewClaim = (claimId, action) => request(`/claims/${claimId}`, { method: 'PATCH', body: { action } });

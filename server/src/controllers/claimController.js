@@ -4,7 +4,7 @@ const claimService = require('../services/claimService');
 async function postClaim(req, res) {
     try {
         const jobId = Number(req.params.id);
-        const result = await claimService.claimSpot(jobId, req.body.workerName);
+        const result = await claimService.claimSpot(jobId, req.user);
         res.status(201).json(result);
 
     } catch (error) {
@@ -20,7 +20,7 @@ async function postClaim(req, res) {
 async function handleReviewClaim(req, res) {
     try{
         const claimId = Number(req.params.id);
-        const result = await claimService.reviewClaim(claimId, req.body.action);
+        const result = await claimService.reviewClaim(claimId, req.body.action, req.user);
         res.json(result);
     }   catch (error) {
         if( error.status) {

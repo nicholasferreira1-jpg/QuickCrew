@@ -1,19 +1,17 @@
-// View component: shows posted jobs and their status.
-import JobCard from "./JobCard";
+import JobCard from './JobCard';
 
-function JobList({ jobs, role, workerName, onClaimed }) {
+function JobList({ jobs, user, onChange }) {
     if (jobs.length === 0) {
-        return <p>No jobs posted yet.</p>;
+        return <p>{user.role === 'owner' ? "You haven't posted any jobs yet." : 'No jobs posted yet.'}</p>;
     }
 
     return (
         <ul className="job-list">
             {jobs.map(job => (
-                <JobCard key={job.id} job={job} role={role} workerName={workerName} onClaimed={onClaimed} />
+                <JobCard key={job.id} job={job} user={user} onChange={onChange} />
             ))}
         </ul>
     );
-
 }
 
 export default JobList;
