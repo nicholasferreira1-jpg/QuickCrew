@@ -47,3 +47,7 @@ export const fetchMyJobs = () => request('/jobs/mine');
 export const createJob = (jobData) => request('/jobs', { method: 'POST', body: jobData });
 export const claimSpot = (jobId) => request(`/jobs/${jobId}/claim`, { method: 'POST' });
 export const reviewClaim = (claimId, action) => request(`/claims/${claimId}`, { method: 'PATCH', body: { action } });
+export const searchBusinesses = (term) => request(`/businesses?search=${encodeURIComponent(term)}`);
+export const fetchFollowing = () => request('/businesses/following');
+export const followBusiness = (businessId) => request(`/businesses/${businessId}/follow`, { method: 'POST' });
+export const unfollowBusiness = (businessId) => request(`/businesses/${businessId}/follow`, { method: 'DELETE' });

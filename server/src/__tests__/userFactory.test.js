@@ -33,4 +33,14 @@ describe('UserFactory', () => {
     test('should throw an error for an unknown user type', () => {
         expect(() => UserFactory.createUser('admin', workerData)).toThrow('Unknown user type');
     });
+
+    test('should let workers follow businesses', () => {
+        const user = UserFactory.createUser('worker', workerData);
+        expect(user.canFollowBusinesses()).toBe(true);
+    });
+
+    test('should not let owners follow businesses', () => {
+        const user = UserFactory.createUser('owner', ownerData);
+        expect(user.canFollowBusinesses()).toBe(false);
+    });
 });

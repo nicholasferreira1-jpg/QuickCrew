@@ -3,6 +3,7 @@ const Claim = require('./Claim');
 const User = require('./User');
 const Business = require('./Business');
 const WorkerProfile = require('./WorkerProfile');
+const Follow = require('./Follow');
 
 Job.hasMany(Claim, { foreignKey: 'jobId', as: 'claims' });
 Claim.belongsTo(Job, { foreignKey: 'jobId' });
@@ -19,4 +20,10 @@ Job.belongsTo(Business, { foreignKey: 'businessId', as: 'business' });
 User.hasMany(Claim, { foreignKey: 'workerId', as: 'claims' });
 Claim.belongsTo(User, { foreignKey: 'workerId', as: 'worker' });
 
-module.exports = { Job, Claim, User, Business, WorkerProfile };
+User.hasMany(Follow, { foreignKey: 'workerId', as: 'follows' });
+Follow.belongsTo(User, { foreignKey: 'workerId', as: 'worker' });
+
+Business.hasMany(Follow, { foreignKey: 'businessId', as: 'follows' });
+Follow.belongsTo(Business, { foreignKey: 'businessId', as: 'business' });
+
+module.exports = { Job, Claim, User, Business, WorkerProfile, Follow };
