@@ -4,6 +4,7 @@ const sequelize = require('../config/database');
 
 const Claim = sequelize.define('Claim', {
     jobId: { type: DataTypes.INTEGER, allowNull: false },
+    workerId: { type: DataTypes.INTEGER },
     workerName: { type: DataTypes.STRING, allowNull: false },
     status: { type: DataTypes.STRING, defaultValue: 'pending' },
 });
