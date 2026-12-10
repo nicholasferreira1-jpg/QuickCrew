@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import AuthForm from './components/AuthForm';
 import PostJobForm from './components/PostJobForm';
-import JobList from './components/JobList';
+import JobList from './components/Joblist';
 import { fetchJobs, fetchMyJobs, fetchCurrentUser, getToken, saveToken, clearToken } from './services/api';
 import './App.css';
 
