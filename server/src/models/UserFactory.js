@@ -12,6 +12,7 @@ class BaseUser {
     canClaimJobs() { return false; }
     canPostJobs() { return false; }
     canReviewClaims() { return false; }
+    canFollowBusinesses() { return false; }
 }
 
 class WorkerUser extends BaseUser {
@@ -23,6 +24,7 @@ class WorkerUser extends BaseUser {
     }
 
     canClaimJobs() { return true; }
+    canFollowBusinesses() { return true; }
 }
 
 class OwnerUser extends BaseUser {
