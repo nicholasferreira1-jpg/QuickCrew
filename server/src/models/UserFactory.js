@@ -2,6 +2,7 @@
 // so each user type only turns on what it's allowed to do.
 class BaseUser {
     constructor(data, role) {
+        this.id = data.id;
         this.name = data.name;
         this.email = data.email;
         this.phone = data.phone;
