@@ -1,69 +1,111 @@
 import { useEffect, useState } from 'react';
+import AuthForm from './components/AuthForm';
 import PostJobForm from './components/PostJobForm';
-import JobList from './components/Joblist';
-import { fetchJobs } from './services/api';
-import './App.css'
+import JobList from './components/JobList';
+import { fetchJobs, fetchMyJobs, fetchCurrentUser, getToken, saveToken, clearToken } from './services/api';
+import './App.css';
 
 function App() {
-  const [jobs, setJobs] = useState(0)
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
-  const [workerName, setWorkerName] = useState('');
+    const [user, setUser] = useState(null);
+    const [isCheckingSession, setIsCheckingSession] = useState(true);
+    const [jobs, setJobs] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [loadError, setLoadError] = useState('');
 
-  const [role, setRole] = useState('worker');
+    const isOwner = user?.role === 'owner';
 
-  async function loadJobs() {
-    try {
-      setLoadError('');
-      const data = await fetchJobs();
-      setJobs(data);
-    } catch (error) {
-      setLoadError('Could not load jobs. Is the server runnning?');
-    } finally {
-      setIsLoading(false);
+    function signOut() {
+        clearToken();
+        setUser(null);
+        setJobs([]);
     }
-  }
 
-  useEffect(() => {
-    loadJobs();
+    async function loadJobs(currentUser = user) {
+        if (!currentUser) {
+            return;
+        }
 
-  }, []);
-  return (
-    <main className="app">
-      <header className="app-header">
+        setIsLoading(true);
+        try {
+            setLoadError('');
+            setJobs(currentUser.role === 'owner' ? await fetchMyJobs() : await fetchJobs());
+        } catch (error) {
+            if (error.status === 401) {
+                signOut();
+                return;
+            }
+            setLoadError('Could not load jobs. Is the server running?');
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
-        <h1>QuickCrew</h1>
+    function handleSignedIn({ token, user: signedInUser }) {
+        saveToken(token);
+        setUser(signedInUser);
+        loadJobs(signedInUser);
+    }
 
-        <div className="role-switch">
-          <label htmlFor="role">Viewing as</label>
-          <select id="role" value={role} onChange={event => setRole(event.target.value)}>
-            <option value="worker">Worker</option>
-            <option value="owner">Business Owner</option>
-          </select>
-        </div>
-      </header>
-      {role === 'owner' && <PostJobForm onJobPosted={loadJobs} />}
-      <section>
-        <h2>{role === 'owner' ? 'Posted Jobs' : 'Open Jobs'}</h2>
-        {role === 'worker' && (
-          <div className='worker-name'>
-            <label htmlFor='worker-name'>Claimimg as</label>
-            <input
-              id='worker-name'
-              placeholder='Your name'
-              value={workerName}
-              onChange={event => setWorkerName(event.target.value)}
-            />
-          </div>
-        )}
+    // On page load, use a saved token to keep the user signed in after a refresh
+    useEffect(() => {
+        async function restoreSession() {
+            if (!getToken()) {
+                setIsCheckingSession(false);
+                return;
+            }
 
-        {isLoading && <p>Loading jobs...</p>}
-        {loadError && <p className="error-message">{loadError}</p>}
-        {!isLoading && !loadError && (
-          <JobList jobs={jobs} role={role} workerName={workerName} onClaimed={loadJobs} />)}
-      </section>
-    </main>
-  )
+            try {
+                const { user: savedUser } = await fetchCurrentUser();
+                setUser(savedUser);
+                loadJobs(savedUser);
+            } catch (error) {
+                clearToken();
+            } finally {
+                setIsCheckingSession(false);
+            }
+        }
+
+        restoreSession();
+    }, []);
+
+    if (isCheckingSession) {
+        return <main className="app"><p>Loading...</p></main>;
+    }
+
+    if (!user) {
+        return (
+            <main className="app">
+                <header className="app-header">
+                    <h1>QuickCrew</h1>
+                </header>
+                <AuthForm onSignedIn={handleSignedIn} />
+            </main>
+        );
+    }
+
+    return (
+        <main className="app">
+            <header className="app-header">
+                <h1>QuickCrew</h1>
+                <div className="user-menu">
+                    <span>{user.name} · {isOwner ? user.business?.name : 'Worker'}</span>
+                    <button className="link-btn" onClick={signOut}>Sign out</button>
+                </div>
+            </header>
+
+            {isOwner && <PostJobForm onJobPosted={() => loadJobs()} />}
+
+            <section>
+                <h2>{isOwner ? 'Your Jobs' : 'Open Jobs'}</h2>
+
+                {isLoading && jobs.length === 0 && <p>Loading jobs...</p>}
+                {loadError && <p className="error-message">{loadError}</p>}
+                {!loadError && !(isLoading && jobs.length === 0) && (
+                    <JobList jobs={jobs} user={user} onChange={() => loadJobs()} />
+                )}
+            </section>
+        </main>
+    );
 }
 
 export default App;
