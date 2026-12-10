@@ -4,6 +4,7 @@ import PostJobForm from './components/PostJobForm';
 import JobList from './components/Joblist';
 import { fetchJobs, fetchMyJobs, fetchCurrentUser, getToken, saveToken, clearToken } from './services/api';
 import './App.css';
+import CompanySearch from './components/CompanySearch';
 
 function App() {
     const [user, setUser] = useState(null);
@@ -94,7 +95,7 @@ function App() {
             </header>
 
             {isOwner && <PostJobForm onJobPosted={() => loadJobs()} />}
-
+            {!isOwner && <CompanySearch />}
             <section>
                 <h2>{isOwner ? 'Your Jobs' : 'Open Jobs'}</h2>
 

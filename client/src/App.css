@@ -318,3 +318,90 @@ body {
     font-weight: bold;
     text-decoration: none;
 }
+
+/* ===== Company search ===== */
+.company-search {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 32px;
+}
+
+.company-search h2 {
+    margin-top: 0;
+}
+
+.search-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.search-bar input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.search-bar button,
+.follow-btn,
+.unfollow-btn {
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.search-bar button,
+.follow-btn {
+    background-color: #1f6f5c;
+    color: white;
+}
+
+.unfollow-btn {
+    background-color: #eee;
+    color: #444;
+}
+
+.follow-btn:disabled,
+.unfollow-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.following-list {
+    color: #1f6f5c;
+    font-weight: bold;
+}
+
+.business-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.business-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.business-item h3 {
+    margin: 0 0 4px;
+}
+
+.business-item p {
+    margin: 0;
+    color: #555;
+}
