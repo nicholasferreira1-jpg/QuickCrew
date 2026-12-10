@@ -1,14 +1,15 @@
 const { Transaction } = require('sequelize');
 const sequelize = require('../config/database');
-const { Job, Claim } = require('../models');
+const { Job, Claim, Business } = require('../models');
 const { canClaimSpot, getClaimStatus, getJobStatus, getWaitlistSpot, canReviewClaim, getNextInLine } = require('./claimRules');
+
 function createError(status, message) {
     const error = new Error(message);
     error.status = status;
     return error;
 }
 
-async function claimSpot(jobId, workerName) {
+async function claimSpot(jobId, worker) {
     return sequelize.transaction({ type: Transaction.TYPES.IMMEDIATE }, async (t) => {
         const job = await Job.findByPk(jobId, { transaction: t, lock: t.LOCK.UPDATE });
 
@@ -20,22 +21,22 @@ async function claimSpot(jobId, workerName) {
 
         const claims = await Claim.findAll({ where: { jobId }, order: [['createdAt', 'ASC'], ['id', 'ASC']], transaction: t });
 
-        const ruleError = canClaimSpot(job, claims, workerName);
+        const ruleError = canClaimSpot(job, claims, worker);
         if (ruleError) {
-            // A missing name is a bad request (400)
-            const hasName = (workerName || '').trim() !== '';
-            throw createError(hasName ? 409 : 400, ruleError);
+            throw createError(409, ruleError);
         }
 
         const status = getClaimStatus(job, claims);
-        const claim = await Claim.create({ jobId, workerName: workerName.trim(), status }, { transaction: t });
+        const claim = await Claim.create(
+            { jobId, workerId: worker.id, workerName: worker.name, status },
+            { transaction: t }
+        );
 
         const allClaims = [...claims, claim];
         job.status = getJobStatus(job, allClaims);
         await job.save({ transaction: t });
 
-        const waitlistPosition = getWaitlistSpot(allClaims, claim.workerName);
-
+        const waitlistPosition = getWaitlistSpot(allClaims, worker.id);
         return { claim, job, waitlistPosition };
     })
 }
@@ -44,50 +45,56 @@ const reviewActions = ['approve', 'decline'];
 
 // Owner approves or declines a worker holding a spot.
 // On decline, the first worker on the waitlist moves into the spot.
-async function reviewClaim(claimId, action) {
-    if(!reviewActions.includes(action)) {
+async function reviewClaim(claimId, action, owner) {
+    if (!reviewActions.includes(action)) {
         throw createError(400, 'Action must be approve or decline.');
     }
 
-    return sequelize.transaction({type: Transaction.TYPES.IMMEDIATE}, async (t) => {
-        const claim = await Claim.findByPk(claimId, {transaction:t, lock: t.LOCK.UPDATE });
+    return sequelize.transaction({ type: Transaction.TYPES.IMMEDIATE }, async (t) => {
+        const claim = await Claim.findByPk(claimId, { transaction: t, lock: t.LOCK.UPDATE });
+        if (!claim) {
+            throw createError(404, 'Claim not found.');
+        }
 
-        if(!claim) {
-            throw createError(404, 'Claim not found');
+        const job = await Job.findByPk(claim.jobId, { transaction: t, lock: t.LOCK.UPDATE });
+        const business = await Business.findOne({ where: { ownerId: owner.id }, transaction: t });
+        if (!business || job.businessId !== business.id) {
+            throw createError(403, 'You can only review claims for your own jobs.');
         }
 
         const reviewError = canReviewClaim(claim);
-        if(reviewError) {
+        if (reviewError) {
             throw createError(409, reviewError);
         }
 
-        const job = await Job.findByPk(claim.jobId, {transaction: t, lock: t.LOCK.UPDATE});
         claim.status = action === 'approve' ? 'approved' : 'declined';
-        await claim.save({transaction: t });
+
+        claim.status = action === 'approve' ? 'approved' : 'declined';
+        await claim.save({ transaction: t });
 
         let promotedClaim = null;
 
-        if(action === 'decline') {
+        if (action === 'decline') {
             const claims = await Claim.findAll({
-                where: {jobId: job.id} ,
+                where: { jobId: job.id },
                 order: [['createdAt', 'ASC'], ['id', 'ASC']],
                 transaction: t,
             });
 
             promotedClaim = getNextInLine(claims);
-            if(promotedClaim) {
-                promotedClaim.status ='pending';
+            if (promotedClaim) {
+                promotedClaim.status = 'pending';
                 await promotedClaim.save({ transaction: t });
             }
         }
 
-        const updateClaims = await Claim.findAll({ where: {jobId: job.id}, transaction: t});
-        job.status = getJobStatus(job,updateClaims);
-        await job.save({transaction: t })
+        const updateClaims = await Claim.findAll({ where: { jobId: job.id }, transaction: t });
+        job.status = getJobStatus(job, updateClaims);
+        await job.save({ transaction: t })
 
-        return {claim, promotedClaim, job};
+        return { claim, promotedClaim, job };
     })
-    
+
 }
 
 module.exports = { claimSpot, reviewClaim };
