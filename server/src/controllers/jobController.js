@@ -1,27 +1,39 @@
-// Controller layer (MVC): receives requests, calls the service, sends responses.
 const jobService = require('../services/jobService');
+
+function sendError(res, error) {
+    if (error.status) {
+        const body = { error: error.message };
+        if (error.details) {
+            body.errors = error.details;
+        }
+        return res.status(error.status).json(body);
+    }
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+}
 
 async function postJob(req, res) {
     try {
-        const job = await jobService.createJob(req.body);
-        res.status(201).json(job);
+        res.status(201).json(await jobService.createJob(req.body, req.user.id));
     } catch (error) {
-        if (error.status === 400) {
-            return res.status(400).json({ errors: error.details });
-        }
-        console.error(error);
-        res.status(500).json({ error: 'Something went wrong. Please try again.' });
+        sendError(res, error);
     }
 }
 
 async function listJobs(req, res) {
     try {
-        const jobs = await jobService.getAllJobs();
-        res.json(jobs);
+        res.json(await jobService.getAllJobs());
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Could not load jobs.' });
+        sendError(res, error);
     }
 }
 
-module.exports = { postJob, listJobs };
+async function listMyJobs(req, res) {
+    try {
+        res.json(await jobService.getJobsForOwner(req.user.id));
+    } catch (error) {
+        sendError(res, error);
+    }
+}
+
+module.exports = { postJob, listJobs, listMyJobs };
