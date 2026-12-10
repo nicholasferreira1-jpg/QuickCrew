@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { createJob } from '../services/api';
 
 const emptyForm = {
-    businessName: '',
     title: '',
     date: '',
     startTime: '',
@@ -60,7 +59,6 @@ function PostJobForm({ onJobPosted }) {
         <form className="post-job-form" onSubmit={handleSubmit}>
             <h2>Post a Job</h2>
 
-            <input name="businessName" placeholder="Business name" value={formData.businessName} onChange={handleChange} />
             <input name="title" placeholder="Job title" value={formData.title} onChange={handleChange} />
             <input name="date" type="date" value={formData.date} onChange={handleChange} />
             <input name="startTime" type="time" value={formData.startTime} onChange={handleChange} />
