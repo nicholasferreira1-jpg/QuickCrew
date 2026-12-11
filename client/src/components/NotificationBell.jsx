@@ -3,7 +3,7 @@ import { fetchNotifications, markNotificationsRead } from '../services/api';
 
 const REFRESH_INTERVAL_MS = 30000;
 
-function NotificationBell() {
+function NotificationBell({ socket }) {
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [isOpen, setIsOpen] = useState(false);
@@ -34,6 +34,26 @@ function NotificationBell() {
             setUnreadCount(0);
         }
     }
+
+    useEffect(() => {
+        if (!socket) {
+            return;
+        }
+
+        function handleNewNotification({ message }) {
+            const liveNotification = {
+                id: `live-${Date.now()}`,
+                message,
+                createdAt: new Date().toISOString(),
+                isRead: false,
+            };
+            setNotifications(previous => [liveNotification, ...previous]);
+            setUnreadCount(count => count + 1);
+        }
+
+        socket.on('new_notification', handleNewNotification);
+        return () => socket.off('new_notification', handleNewNotification);
+    }, [socket]);
 
     return (
         <div className="notification-bell">
