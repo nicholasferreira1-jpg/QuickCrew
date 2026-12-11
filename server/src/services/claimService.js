@@ -2,6 +2,7 @@ const { Transaction } = require('sequelize');
 const sequelize = require('../config/database');
 const { Job, Claim, Business } = require('../models');
 const { canClaimSpot, getClaimStatus, getJobStatus, getWaitlistSpot, canReviewClaim, getNextInLine } = require('./claimRules');
+const { jobEvents, EVENTS } = require('../events/jobEvents');
 
 function createError(status, message) {
     const error = new Error(message);
@@ -10,7 +11,7 @@ function createError(status, message) {
 }
 
 async function claimSpot(jobId, worker) {
-    return sequelize.transaction({ type: Transaction.TYPES.IMMEDIATE }, async (t) => {
+    const result = await sequelize.transaction({ type: Transaction.TYPES.IMMEDIATE }, async (t) => {
         const job = await Job.findByPk(jobId, { transaction: t, lock: t.LOCK.UPDATE });
 
         if (!job) {
@@ -18,7 +19,6 @@ async function claimSpot(jobId, worker) {
         }
 
         // Read the current claims inside the lock, so the count is always up to date
-
         const claims = await Claim.findAll({ where: { jobId }, order: [['createdAt', 'ASC'], ['id', 'ASC']], transaction: t });
 
         const ruleError = canClaimSpot(job, claims, worker);
@@ -38,7 +38,10 @@ async function claimSpot(jobId, worker) {
 
         const waitlistPosition = getWaitlistSpot(allClaims, worker.id);
         return { claim, job, waitlistPosition };
-    })
+    });
+
+    await jobEvents.notify(EVENTS.CLAIM_CREATED, result);
+    return result;
 }
 
 const reviewActions = ['approve', 'decline'];
@@ -50,7 +53,7 @@ async function reviewClaim(claimId, action, owner) {
         throw createError(400, 'Action must be approve or decline.');
     }
 
-    return sequelize.transaction({ type: Transaction.TYPES.IMMEDIATE }, async (t) => {
+    const result = await sequelize.transaction({ type: Transaction.TYPES.IMMEDIATE }, async (t) => {
         const claim = await Claim.findByPk(claimId, { transaction: t, lock: t.LOCK.UPDATE });
         if (!claim) {
             throw createError(404, 'Claim not found.');
@@ -66,8 +69,6 @@ async function reviewClaim(claimId, action, owner) {
         if (reviewError) {
             throw createError(409, reviewError);
         }
-
-        claim.status = action === 'approve' ? 'approved' : 'declined';
 
         claim.status = action === 'approve' ? 'approved' : 'declined';
         await claim.save({ transaction: t });
@@ -88,13 +89,15 @@ async function reviewClaim(claimId, action, owner) {
             }
         }
 
-        const updateClaims = await Claim.findAll({ where: { jobId: job.id }, transaction: t });
-        job.status = getJobStatus(job, updateClaims);
-        await job.save({ transaction: t })
+        const updatedClaims = await Claim.findAll({ where: { jobId: job.id }, transaction: t });
+        job.status = getJobStatus(job, updatedClaims);
+        await job.save({ transaction: t });
 
         return { claim, promotedClaim, job };
-    })
+    });
 
+    await jobEvents.notify(EVENTS.CLAIM_REVIEWED, result);
+    return result;
 }
 
 module.exports = { claimSpot, reviewClaim };
