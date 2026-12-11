@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { claimSpot, reviewClaim } from '../services/api';
 import { claimSpot, reviewClaim, cancelClaim } from '../services/api';
 
 const SPOT_HOLDING_STATUSES = ['pending', 'approved'];
