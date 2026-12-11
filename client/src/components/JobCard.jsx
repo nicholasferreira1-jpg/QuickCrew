@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { claimSpot, reviewClaim, cancelClaim } from '../services/api';
+import { formatTime, getDateParts } from '../utils/format';
 
 const SPOT_HOLDING_STATUSES = ['pending', 'approved'];
 
@@ -23,6 +24,14 @@ function JobCard({ job, user, onChange }) {
     const summary = job.summary || { approved: 0, pending: 0, open: job.spotsNeeded, waitlisted: 0 };
     const statusClass = job.status.toLowerCase().replace(' ', '-');
     const myClaim = isOwner ? null : claims.find(claim => claim.workerId === user.id && claim.status !== 'cancelled');
+    const { weekday, day, month } = getDateParts(job.date);
+
+    // One square per spot: approved first, then pending, then open
+    const slots = [
+        ...Array(summary.approved).fill('approved'),
+        ...Array(summary.pending).fill('pending'),
+        ...Array(summary.open).fill('open'),
+    ];
 
     async function handleClaim() {
         setMessage('');
@@ -98,80 +107,114 @@ function JobCard({ job, user, onChange }) {
     }
 
     return (
-        <li className="job-item">
-            <h3>{job.title}</h3>
-            <p>{job.businessName} · {job.date} at {job.startTime}</p>
-            <p>${job.payPerHour}/hour · {job.hours} hours · {job.location}</p>
-
-            <p className="job-summary">
-                {summary.approved} approved · {summary.pending} pending · {summary.open} open
-                {summary.waitlisted > 0 && ` · ${summary.waitlisted} waiting`}
-            </p>
-
-            {spotHolders.length > 0 && (
-                <ul className="spot-holders">
-                    {spotHolders.map(claim => (
-                        <li key={claim.id} className="spot-holder">
-                            <span className="worker">{claim.workerName}</span>
-
-                            <span className={`claim-status ${claim.status}`}>
-                                {claim.status === 'approved' ? 'Approved' : 'Pending approval'}
-                            </span>
-
-                            {isOwner && claim.worker?.phone && (
-                                <a className="worker-phone" href={`tel:${claim.worker.phone}`}>
-                                    {claim.worker.phone}
-                                </a>
-                            )}
-
-                            {isOwner && claim.status === 'pending' && (
-                                <span className="review-buttons">
-                                    <button className="approve-btn" onClick={() => handleReview(claim, 'approve')} disabled={isWorking}>
-                                        Approve
-                                    </button>
-                                    <button className="decline-btn" onClick={() => handleReview(claim, 'decline')} disabled={isWorking}>
-                                        Decline
-                                    </button>
-                                </span>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-            )}
-
-            {waitlist.length > 0 && (
-                <p className="waitlist">
-                    Waitlist: {waitlist.map((claim, index) => `#${index + 1} ${claim.workerName}`).join(', ')}
-                </p>
-            )}
-
-            <div className="job-actions">
-                <span className={`job-status ${statusClass}`}>{job.status}</span>
-
-                {!isOwner && myClaim && <span className="my-claim">{getMyClaimMessage()}</span>}
-
-                {!isOwner && !myClaim && !isFilled && (
-                    <button className={isFull ? 'waitlist-btn' : ''} onClick={handleClaim} disabled={isWorking}>
-                        {isFull ? 'Join Waitlist' : 'Claim Spot'}
-                    </button>
-                )}
-
-                {!isOwner && myClaim && myClaim.status !== 'declined' && (
-                    <button className="cancel-btn" onClick={handleCancel} disabled={isWorking}>
-                        {myClaim.status === 'waitlisted' ? 'Leave waitlist' : 'Cancel'}
-                    </button>
-                )}
-
-                {!isOwner && !myClaim && isFilled && (
-                    <span className="job-filled-note">This job is filled.</span>
-                )}
-
-
+        <li className={`job-ticket status-${statusClass}`}>
+            <div className="ticket-stub">
+                <span className="stub-weekday">{weekday}</span>
+                <span className="stub-day">{day}</span>
+                <span className="stub-month">{month}</span>
             </div>
 
-            {message && (
-                <p className={isError ? 'error-message' : 'success-message'}>{message}</p>
-            )}
+            <div className="ticket-body">
+                <header className="ticket-header">
+                    <div>
+                        <h3 className="ticket-title">{job.title}</h3>
+                        <p className="ticket-business">{job.businessName}</p>
+                    </div>
+                    <span className={`job-status ${statusClass}`}>{job.status}</span>
+                </header>
+
+                <dl className="ticket-details">
+                    <div>
+                        <dt>Starts</dt>
+                        <dd>{formatTime(job.startTime)}</dd>
+                    </div>
+                    <div>
+                        <dt>Length</dt>
+                        <dd>{job.hours} hr</dd>
+                    </div>
+                    <div>
+                        <dt>Pay</dt>
+                        <dd>${job.payPerHour}/hr</dd>
+                    </div>
+                    <div>
+                        <dt>Where</dt>
+                        <dd>{job.location}</dd>
+                    </div>
+                </dl>
+
+                {job.description && <p className="ticket-description">{job.description}</p>}
+
+                <div className="crew-slots">
+                    {slots.map((slot, index) => (
+                        <span key={index} className={`slot ${slot}`} aria-hidden="true" />
+                    ))}
+                    <span className="slot-summary">
+                        {summary.approved + summary.pending} of {job.spotsNeeded} spots taken
+                        {summary.waitlisted > 0 && `, ${summary.waitlisted} waiting`}
+                    </span>
+                </div>
+
+                {spotHolders.length > 0 && (
+                    <ul className="spot-holders">
+                        {spotHolders.map(claim => (
+                            <li key={claim.id} className="spot-holder">
+                                <span className="worker">{claim.workerName}</span>
+
+                                <span className={`claim-status ${claim.status}`}>
+                                    {claim.status === 'approved' ? 'Approved' : 'Pending approval'}
+                                </span>
+
+                                {isOwner && claim.worker?.phone && (
+                                    <a className="worker-phone" href={`tel:${claim.worker.phone}`}>
+                                        {claim.worker.phone}
+                                    </a>
+                                )}
+
+                                {isOwner && claim.status === 'pending' && (
+                                    <span className="review-buttons">
+                                        <button className="approve-btn" onClick={() => handleReview(claim, 'approve')} disabled={isWorking}>
+                                            Approve
+                                        </button>
+                                        <button className="decline-btn" onClick={() => handleReview(claim, 'decline')} disabled={isWorking}>
+                                            Decline
+                                        </button>
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                {waitlist.length > 0 && (
+                    <p className="waitlist">
+                        Waitlist: {waitlist.map((claim, index) => `#${index + 1} ${claim.workerName}`).join(', ')}
+                    </p>
+                )}
+
+                {!isOwner && (
+                    <div className="ticket-actions">
+                        {myClaim && <span className="my-claim">{getMyClaimMessage()}</span>}
+
+                        {myClaim && myClaim.status !== 'declined' && (
+                            <button className="cancel-btn" onClick={handleCancel} disabled={isWorking}>
+                                {myClaim.status === 'waitlisted' ? 'Leave waitlist' : 'Cancel'}
+                            </button>
+                        )}
+
+                        {!myClaim && !isFilled && (
+                            <button className={isFull ? 'waitlist-btn' : 'claim-btn'} onClick={handleClaim} disabled={isWorking}>
+                                {isFull ? 'Join waitlist' : 'Claim spot'}
+                            </button>
+                        )}
+
+                        {!myClaim && isFilled && <span className="job-filled-note">This job is filled.</span>}
+                    </div>
+                )}
+
+                {message && (
+                    <p className={isError ? 'error-message' : 'success-message'}>{message}</p>
+                )}
+            </div>
         </li>
     );
 }
