@@ -5,7 +5,7 @@ const sequelize = require('./src/config/database');
 
 const PORT = process.env.PORT || 3000;
 
-sequelize.sync({ alter: true }).then(() => {
+sequelize.sync({ alter: sequelize.getDialect() === 'postgres' }).then(() => {
     app.listen(PORT, () => {
         console.log(`QuickCrew server running on http://localhost:${PORT}`);
     });

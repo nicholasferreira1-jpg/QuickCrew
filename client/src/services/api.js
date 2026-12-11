@@ -51,3 +51,5 @@ export const searchBusinesses = (term) => request(`/businesses?search=${encodeUR
 export const fetchFollowing = () => request('/businesses/following');
 export const followBusiness = (businessId) => request(`/businesses/${businessId}/follow`, { method: 'POST' });
 export const unfollowBusiness = (businessId) => request(`/businesses/${businessId}/follow`, { method: 'DELETE' });
+export const fetchNotifications = () => request('/notifications');
+export const markNotificationsRead = () => request('/notifications/read', { method: 'POST' });

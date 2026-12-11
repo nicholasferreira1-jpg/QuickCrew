@@ -5,6 +5,7 @@ import JobList from './components/Joblist';
 import { fetchJobs, fetchMyJobs, fetchCurrentUser, getToken, saveToken, clearToken } from './services/api';
 import './App.css';
 import CompanySearch from './components/CompanySearch';
+import NotificationBell from './components/NotificationBell';
 
 function App() {
     const [user, setUser] = useState(null);
@@ -89,6 +90,7 @@ function App() {
             <header className="app-header">
                 <h1>QuickCrew</h1>
                 <div className="user-menu">
+                    <NotificationBell key={user.id} />
                     <span>{user.name} · {isOwner ? user.business?.name : 'Worker'}</span>
                     <button className="link-btn" onClick={signOut}>Sign out</button>
                 </div>
