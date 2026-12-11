@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { claimSpot, reviewClaim } from '../services/api';
+import { claimSpot, reviewClaim, cancelClaim } from '../services/api';
 
 const SPOT_HOLDING_STATUSES = ['pending', 'approved'];
 
@@ -22,7 +23,7 @@ function JobCard({ job, user, onChange }) {
     const isFilled = job.status === 'Filled';
     const summary = job.summary || { approved: 0, pending: 0, open: job.spotsNeeded, waitlisted: 0 };
     const statusClass = job.status.toLowerCase().replace(' ', '-');
-    const myClaim = isOwner ? null : claims.find(claim => claim.workerId === user.id);
+    const myClaim = isOwner ? null : claims.find(claim => claim.workerId === user.id && claim.status !== 'cancelled');
 
     async function handleClaim() {
         setMessage('');
@@ -58,6 +59,28 @@ function JobCard({ job, user, onChange }) {
             } else {
                 setMessage(`${claim.workerName} was declined. The spot is open again.`);
             }
+        } catch (error) {
+            setIsError(true);
+            setMessage(error.message);
+        } finally {
+            setIsWorking(false);
+            onChange();
+        }
+    }
+
+    async function handleCancel() {
+        const label = myClaim.status === 'waitlisted' ? 'leave the waitlist for' : 'cancel your spot on';
+        if (!window.confirm(`Are you sure you want to ${label} ${job.title}?`)) {
+            return;
+        }
+
+        setMessage('');
+        setIsWorking(true);
+
+        try {
+            await cancelClaim(myClaim.id);
+            setIsError(false);
+            setMessage(myClaim.status === 'waitlisted' ? 'You left the waitlist.' : 'You cancelled your spot.');
         } catch (error) {
             setIsError(true);
             setMessage(error.message);
@@ -134,9 +157,17 @@ function JobCard({ job, user, onChange }) {
                     </button>
                 )}
 
+                {!isOwner && myClaim && myClaim.status !== 'declined' && (
+                    <button className="cancel-btn" onClick={handleCancel} disabled={isWorking}>
+                        {myClaim.status === 'waitlisted' ? 'Leave waitlist' : 'Cancel'}
+                    </button>
+                )}
+
                 {!isOwner && !myClaim && isFilled && (
                     <span className="job-filled-note">This job is filled.</span>
                 )}
+
+
             </div>
 
             {message && (

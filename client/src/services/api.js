@@ -53,3 +53,4 @@ export const followBusiness = (businessId) => request(`/businesses/${businessId}
 export const unfollowBusiness = (businessId) => request(`/businesses/${businessId}/follow`, { method: 'DELETE' });
 export const fetchNotifications = () => request('/notifications');
 export const markNotificationsRead = () => request('/notifications/read', { method: 'POST' });
+export const cancelClaim = (claimId) => request(`/claims/${claimId}/cancel`, { method: 'POST' });
