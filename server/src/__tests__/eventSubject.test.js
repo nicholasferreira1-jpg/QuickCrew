@@ -10,6 +10,9 @@ function createRecordingObserver() {
 }
 
 describe('EventSubject', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}));
+    afterEach(() => jest.restoreAllMocks());
+    
     test('should notify every registered observer', async () => {
         const subject = new EventSubject();
         const first = createRecordingObserver();
