@@ -38,4 +38,15 @@ describe('claimController error handling', () => {
         expect(res.json).toHaveBeenCalledWith({ error: expect.stringContaining('Something went wrong') });
         expect(console.error).toHaveBeenCalled();
     });
+    
+    test.each(handlers)('%s rejects an ID that is not a number', async (name, handler, serviceMethod) => {
+        const spy = jest.spyOn(claimService, serviceMethod);
+        const res = mockResponse();
+
+        await handler({ ...req, params: { id: 'abc' } }, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalledWith({ error: 'Invalid ID.' });
+        expect(spy).not.toHaveBeenCalled();
+    });
 });
