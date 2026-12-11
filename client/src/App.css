@@ -769,10 +769,19 @@ textarea {
     .user-info {
         display: none;
     }
+
+    .notification-panel {
+        position: fixed;
+        top: 72px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+
     }
 }
