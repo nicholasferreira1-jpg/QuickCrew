@@ -30,10 +30,18 @@ function formatPhoneForSms(phone) {
     return digits.length === 10 ? `+1${digits}` : null;
 }
 
+function buildCancelledMessage(claim, job) {
+}
+
+function buildSpotReopenedMessage(job) {
+}
+
 module.exports = {
     buildJobPostedMessage,
     buildNewClaimMessage,
     buildClaimReviewedMessage,
     buildPromotedMessage,
     formatPhoneForSms,
+    buildCancelledMessage,
+    buildSpotReopenedMessage
 };

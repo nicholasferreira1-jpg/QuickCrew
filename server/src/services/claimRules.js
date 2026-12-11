@@ -89,4 +89,7 @@ function getJobStatus(job,claims){
     return 'Open';
 }
 
-module.exports = { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, canReviewClaim, getNextInLine, getJobSummary };
+function canCancelClaim(claim, job, workerId, now = new Date()) {
+}
+
+module.exports = { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, canReviewClaim, getNextInLine, getJobSummary, canCancelClaim };
