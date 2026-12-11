@@ -33,4 +33,17 @@ async function handleReviewClaim(req, res) {
 
 }
 
-module.exports = { postClaim, handleReviewClaim };
+async function handleCancelClaim(req, res) {
+    try {
+        const result = await claimService.cancelClaim(Number(req.params.id), req.user);
+        res.json(result);
+    } catch (error) {
+        if (error.status) {
+            return res.status(error.status).json({ error: error.message });
+        }
+        console.error(error);
+        res.status(500).json({ error: 'Something went wrong. Please try again.' });
+    }
+}
+
+module.exports = { postClaim, handleReviewClaim, handleCancelClaim };

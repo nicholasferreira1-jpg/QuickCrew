@@ -4,6 +4,8 @@ const {
     buildClaimReviewedMessage,
     buildPromotedMessage,
     formatPhoneForSms,
+    buildCancelledMessage,
+    buildSpotReopenedMessage,
 } = require('../notifications/messages');
 
 const job = {
@@ -76,5 +78,21 @@ describe('formatPhoneForSms', () => {
 
     test('should return null for a number that is not 10 digits', () => {
         expect(formatPhoneForSms('555-1234')).toBeNull();
+    });
+});
+
+describe('buildCancelledMessage', () => {
+    test('should tell the owner a worker cancelled', () => {
+        expect(buildCancelledMessage(claim, job)).toBe(
+            'QuickCrew: Maria Lopez cancelled their spot on Apartment move (2030-01-15).'
+        );
+    });
+});
+
+describe('buildSpotReopenedMessage', () => {
+    test('should tell followers a spot opened up', () => {
+        expect(buildSpotReopenedMessage(job)).toBe(
+            "QuickCrew: A spot opened up on Fast Movers' Apartment move on 2030-01-15 at 09:00. Open QuickCrew to claim it."
+        );
     });
 });

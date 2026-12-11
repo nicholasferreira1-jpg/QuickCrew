@@ -30,10 +30,20 @@ function formatPhoneForSms(phone) {
     return digits.length === 10 ? `+1${digits}` : null;
 }
 
+function buildCancelledMessage(claim, job) {
+    return `QuickCrew: ${claim.workerName} cancelled their spot on ${job.title} (${job.date}).`;
+}
+
+function buildSpotReopenedMessage(job) {
+    return `QuickCrew: A spot opened up on ${job.businessName}' ${job.title} on ${job.date} at ${job.startTime}. Open QuickCrew to claim it.`;
+}
+
 module.exports = {
     buildJobPostedMessage,
     buildNewClaimMessage,
     buildClaimReviewedMessage,
     buildPromotedMessage,
     formatPhoneForSms,
+    buildCancelledMessage,
+    buildSpotReopenedMessage
 };

@@ -1,4 +1,4 @@
-const { canClaimSpot, getClaimStatus, getWaitlistSpot, canReviewClaim, getNextInLine } = require('../services/claimRules');
+const { canClaimSpot, getClaimStatus, getWaitlistSpot, canReviewClaim, getNextInLine, canCancelClaim } = require('../services/claimRules');
 
 const job = { id: 1, spotsNeeded: 2 };
 const fullClaims = [
@@ -119,5 +119,52 @@ describe('getNextInLine function', () => {
             { workerName: 'Ana', status: 'waitlisted' },
         ];
         expect(getNextInLine(claims).workerName).toBe('Ana');
+    });
+}); 
+
+describe('canCancelClaim function', () => {
+    const scheduledJob = { date: '2030-01-15', startTime: '09:00' };
+    const dayBefore = new Date(2030, 0, 14, 12, 0);
+
+    test('should let a worker cancel their own approved claim', () => {
+        const claim = { workerId: 1, status: 'approved' };
+        expect(canCancelClaim(claim, scheduledJob, 1, dayBefore)).toBeNull();
+    });
+
+    test('should let a worker cancel a pending claim', () => {
+        const claim = { workerId: 1, status: 'pending' };
+        expect(canCancelClaim(claim, scheduledJob, 1, dayBefore)).toBeNull();
+    });
+
+    test('should let a worker leave the waitlist', () => {
+        const claim = { workerId: 1, status: 'waitlisted' };
+        expect(canCancelClaim(claim, scheduledJob, 1, dayBefore)).toBeNull();
+    });
+
+    test("should not let a worker cancel someone else's claim", () => {
+        const claim = { workerId: 1, status: 'approved' };
+        expect(canCancelClaim(claim, scheduledJob, 2, dayBefore)).toBe('You can only cancel your own claim.');
+    });
+
+    test('should not cancel a declined claim', () => {
+        const claim = { workerId: 1, status: 'declined' };
+        expect(canCancelClaim(claim, scheduledJob, 1, dayBefore)).toBe('This claim is no longer active.');
+    });
+
+    test('should not cancel a claim twice', () => {
+        const claim = { workerId: 1, status: 'cancelled' };
+        expect(canCancelClaim(claim, scheduledJob, 1, dayBefore)).toBe('This claim is no longer active.');
+    });
+
+    test('should allow cancelling one minute before the job starts', () => {
+        const claim = { workerId: 1, status: 'approved' };
+        const oneMinuteBefore = new Date(2030, 0, 15, 8, 59);
+        expect(canCancelClaim(claim, scheduledJob, 1, oneMinuteBefore)).toBeNull();
+    });
+
+    test('should not allow cancelling after the job has started', () => {
+        const claim = { workerId: 1, status: 'approved' };
+        const afterStart = new Date(2030, 0, 15, 9, 30);
+        expect(canCancelClaim(claim, scheduledJob, 1, afterStart)).toBe('This job has already started.');
     });
 });

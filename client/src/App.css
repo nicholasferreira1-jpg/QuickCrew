@@ -146,6 +146,12 @@ body {
     cursor: not-allowed;
 }
 
+.job-actions .cancel-btn {
+    background-color: white;
+    color: #b3261e;
+    border: 1px solid #b3261e;
+}
+
 /*  Waitlist  */
 .waitlist {
     color: #8a5a00;

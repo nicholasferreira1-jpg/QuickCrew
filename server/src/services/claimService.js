@@ -1,7 +1,7 @@
 const { Transaction } = require('sequelize');
 const sequelize = require('../config/database');
 const { Job, Claim, Business } = require('../models');
-const { canClaimSpot, getClaimStatus, getJobStatus, getWaitlistSpot, canReviewClaim, getNextInLine } = require('./claimRules');
+const { canClaimSpot, getClaimStatus, getJobStatus, getWaitlistSpot, canReviewClaim, getNextInLine, canCancelClaim, isHoldingSpot } = require('./claimRules');
 const { jobEvents, EVENTS } = require('../events/jobEvents');
 
 function createError(status, message) {
@@ -100,4 +100,49 @@ async function reviewClaim(claimId, action, owner) {
     return result;
 }
 
-module.exports = { claimSpot, reviewClaim };
+async function cancelClaim(claimId, worker) {
+    const result = await sequelize.transaction({ type: Transaction.TYPES.IMMEDIATE }, async (t) => {
+        const claim = await Claim.findByPk(claimId, { transaction: t, lock: t.LOCK.UPDATE });
+        if (!claim) {
+            throw createError(404, 'Claim not found.');
+        }
+
+        const job = await Job.findByPk(claim.jobId, { transaction: t, lock: t.LOCK.UPDATE });
+
+        const cancelError = canCancelClaim(claim, job, worker.id);
+        if (cancelError) {
+            throw createError(claim.workerId === worker.id ? 409 : 403, cancelError);
+        }
+
+        const wasHoldingSpot = isHoldingSpot(claim);
+        claim.status = 'cancelled';
+        await claim.save({ transaction: t });
+
+        let promotedClaim = null;
+
+        if (wasHoldingSpot) {
+            const claims = await Claim.findAll({
+                where: { jobId: job.id },
+                order: [['createdAt', 'ASC'], ['id', 'ASC']],
+                transaction: t,
+            });
+
+            promotedClaim = getNextInLine(claims);
+            if (promotedClaim) {
+                promotedClaim.status = 'pending';
+                await promotedClaim.save({ transaction: t });
+            }
+        }
+
+        const updatedClaims = await Claim.findAll({ where: { jobId: job.id }, transaction: t });
+        job.status = getJobStatus(job, updatedClaims);
+        await job.save({ transaction: t });
+
+        return { claim, promotedClaim, job, spotReopened: wasHoldingSpot && !promotedClaim };
+    });
+
+    await jobEvents.notify(EVENTS.CLAIM_CANCELLED, result);
+    return result;
+}
+
+module.exports = { claimSpot, reviewClaim, cancelClaim };
