@@ -27,7 +27,7 @@ function canClaimSpot(job, claims, worker) {
         return 'Please sign in to claim a spot.';
     }
 
-    if (claims.some(claim => claim.workerId === worker.id)) {
+    if (claims.some(claim => claim.workerId === worker.id && claim.status !== 'cancelled')) {
         return ' Already claimed your spot. ';
     }
 
@@ -89,7 +89,28 @@ function getJobStatus(job,claims){
     return 'Open';
 }
 
-function canCancelClaim(claim, job, workerId, now = new Date()) {
+const ACTIVE_STATUSES = ['pending', 'approved', 'waitlisted'];
+
+function formatLocalDateTime(date) {
+    const pad = number => String(number).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-module.exports = { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, canReviewClaim, getNextInLine, getJobSummary, canCancelClaim };
+function canCancelClaim(claim, job, workerId, now = new Date()) {
+    if (claim.workerId !== workerId) {
+        return 'You can only cancel your own claim.';
+    }
+
+    if (!ACTIVE_STATUSES.includes(claim.status)) {
+        return 'This claim is no longer active.';
+    }
+
+    // Compared as "YYYY-MM-DDTHH:MM" text in the server's time zone (set TZ on Render)
+    if (`${job.date}T${job.startTime}` <= formatLocalDateTime(now)) {
+        return 'This job has already started.';
+    }
+
+    return null;
+}
+
+module.exports = { canClaimSpot, getClaimStatus, getWaitlistSpot, getJobStatus, canReviewClaim, getNextInLine, getJobSummary, isHoldingSpot, canCancelClaim };
