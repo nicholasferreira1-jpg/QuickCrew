@@ -95,8 +95,9 @@ function App() {
         return (
             <main className="app">
                 <header className="app-header">
-                    <h1>QuickCrew</h1>
+                    <h1 className="brand">QuickCrew</h1>
                 </header>
+                <p className="auth-tagline">Post a job. The first workers to claim it get the spots, and you approve who works.</p>
                 <AuthForm onSignedIn={handleSignedIn} />
             </main>
         );
@@ -105,10 +106,13 @@ function App() {
     return (
         <main className="app">
             <header className="app-header">
-                <h1>QuickCrew</h1>
+                <h1 className="brand">QuickCrew</h1>
                 <div className="user-menu">
                     <NotificationBell key={user.id} socket={socket} />
-                    <span>{user.name} · {isOwner ? user.business?.name : 'Worker'}</span>
+                    <div className="user-info">
+                        <span className="user-name">{user.name}</span>
+                        <span className="user-role">{isOwner ? user.business?.name : 'Worker'}</span>
+                    </div>
                     <button className="link-btn" onClick={signOut}>Sign out</button>
                 </div>
             </header>

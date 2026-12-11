@@ -1,396 +1,341 @@
-/*  Page layout  */
+/* ===== Design tokens ===== */
+:root {
+    --ink: #1d2433;
+    --ink-soft: #5a6478;
+    --paper: #eef1f4;
+    --surface: #ffffff;
+    --line: #d5dbe3;
+
+    --crew: #1f6f5c;
+    --crew-dark: #17564a;
+    --crew-tint: #e3f1ec;
+    --caution: #f2b705;
+    --caution-ink: #6b4e00;
+    --caution-tint: #fdf3d2;
+    --danger: #b3261e;
+    --danger-tint: #fbe9e7;
+
+    --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+    --radius-sm: 4px;
+    --radius: 6px;
+    --stub-width: 76px;
+}
+
+/* ===== Base ===== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #f5f6f8;
-    color: #222;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
 }
 
+h1,
+h2,
+h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0;
+}
+
+h2 {
+    font-size: 1.5rem;
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 3px solid var(--caution);
+    outline-offset: 2px;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+
+input:focus,
+textarea:focus {
+    border-color: var(--crew);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--crew-tint);
+}
+
+textarea {
+    min-height: 84px;
+    resize: vertical;
+}
+
+/* ===== Buttons ===== */
+.btn-primary,
+.post-job-form button[type="submit"],
+.auth-form button[type="submit"],
+.search-bar button,
+.follow-btn,
+.ticket-actions .claim-btn {
+    background-color: var(--crew);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    font-weight: 600;
+    transition: background-color 0.15s;
+}
+
+.post-job-form button[type="submit"]:hover:not(:disabled),
+.auth-form button[type="submit"]:hover:not(:disabled),
+.search-bar button:hover,
+.follow-btn:hover:not(:disabled),
+.ticket-actions .claim-btn:hover:not(:disabled) {
+    background-color: var(--crew-dark);
+}
+
+.ticket-actions .waitlist-btn {
+    background-color: var(--caution);
+    color: var(--ink);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    font-weight: 600;
+}
+
+.unfollow-btn,
+.ticket-actions .cancel-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 9px 16px;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.ticket-actions .cancel-btn {
+    color: var(--danger);
+    border-color: currentColor;
+}
+
+.link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--crew);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ===== Layout ===== */
 .app {
-    max-width: 700px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 0 20px 64px;
 }
 
-/*  Header  */
+.app > section {
+    margin-top: 40px;
+}
+
+.app > section > h2 {
+    margin-bottom: 16px;
+}
+
+/* ===== Header ===== */
 .app-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 16px;
-}
-
-
-
-/*  Post a job form  */
-.post-job-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    border: 1px solid #ddd;
+    padding: 20px 0 16px;
+    border-bottom: 4px solid var(--crew);
     margin-bottom: 32px;
 }
 
-.post-job-form input,
-.post-job-form textarea {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-family: inherit;
+.brand {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
-.post-job-form button {
-    background-color: #1f6f5c;
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.post-job-form button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-/*  Messages  */
-.success-message {
-    color: #1e7b34;
-    font-weight: bold;
-}
-
-.error-list,
-.error-message {
-    color: #b3261e;
-}
-
-/*  Job list and cards  */
-.job-list {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.job-item {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 16px;
-}
-
-.job-item h3 {
-    margin: 0 0 6px;
-}
-
-.job-item p {
-    margin: 4px 0;
-}
-
-.job-status {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 2px 10px;
-    border-radius: 12px;
-    background-color: #e6f4ea;
-    color: #1e7b34;
-    font-size: 0.85rem;
-    font-weight: bold;
-}
-
-.job-status.open {
-    background-color: #e6f4ea;
-    color: #1e7b34;
-}
-
-.job-status.pending-approval {
-    background-color: #fff4e0;
-    color: #8a5a00;
-}
-
-.job-status.filled {
-    background-color: #eee;
-    color: #555;
-}
-
-/*  Worker view: claiming a spot  */
-
-.job-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 10px;
-}
-
-.job-actions button {
-    background-color: #1f6f5c;
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.job-actions button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.job-actions .cancel-btn {
-    background-color: white;
-    color: #b3261e;
-    border: 1px solid #b3261e;
-}
-
-/*  Waitlist  */
-.waitlist {
-    color: #8a5a00;
-    font-size: 0.9rem;
-}
-
-.job-actions .waitlist-btn {
-    background-color: #f28c28;
-}
-
-/*  Workers holding a spot  */
-.spot-holders {
-    list-style: none;
-    padding: 0;
-    margin: 8px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.spot-holder {
+.user-menu {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 16px;
 }
 
-.spot-holder .worker {
-    font-weight: bold;
-}
-
-.claim-status {
-    font-size: 0.8rem;
-    padding: 2px 8px;
-    border-radius: 10px;
-}
-
-.claim-status.pending {
-    background-color: #fff4e0;
-    color: #8a5a00;
-}
-
-.claim-status.approved {
-    background-color: #e6f4ea;
-    color: #1e7b34;
-}
-
-/*  Owner view: approve and decline  */
-.review-buttons {
+.user-info {
     display: flex;
-    gap: 6px;
-    margin-left: auto;
+    flex-direction: column;
+    text-align: right;
+    line-height: 1.2;
 }
 
-.review-buttons button {
-    border: none;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    color: white;
+.user-name {
+    font-weight: 600;
 }
 
-.approve-btn {
-    background-color: #1f6f5c;
+.user-role {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
 }
 
-.decline-btn {
-    background-color: #b3261e;
+/* ===== Forms: sign in and post a job ===== */
+.auth-tagline {
+    max-width: 440px;
+    margin: 0 auto 24px;
+    font-size: 1.125rem;
+    color: var(--ink-soft);
+    text-align: center;
 }
 
-.review-buttons button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-/*  Job Status: Open, Pending, Filled  */
-
-.job-summary {
-    font-weight: bold;
-    color: #444;
-}
-
-.job-filled-note {
-    color: #666;
-    font-weight: bold;
+.auth-form,
+.post-job-form,
+.company-search {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--crew);
+    border-radius: var(--radius);
+    padding: 24px;
 }
 
-/* ===== Sign in and sign up ===== */
 .auth-form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    background: white;
-    padding: 24px;
-    border-radius: 10px;
-    border: 1px solid #ddd;
-    max-width: 420px;
+    gap: 12px;
+    max-width: 440px;
     margin: 0 auto;
 }
 
-.auth-form input,
-.auth-form textarea {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 1rem;
-    font-family: inherit;
-}
-
-.auth-form button[type="submit"] {
-    background-color: #1f6f5c;
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    font-size: 1rem;
-    cursor: pointer;
-}
-
-.auth-form button[type="submit"]:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+.auth-form h2,
+.post-job-form h2,
+.company-search h2 {
+    margin-bottom: 4px;
 }
 
 .role-choice {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
 }
 
 .role-choice label {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
     cursor: pointer;
+}
+
+.role-choice label:has(input:checked) {
+    border-color: var(--crew);
+    background-color: var(--crew-tint);
+    font-weight: 600;
+}
+
+.role-choice input {
+    width: auto;
+    accent-color: var(--crew);
 }
 
 .auth-switch {
+    margin: 4px 0 0;
     text-align: center;
-    color: #555;
+    color: var(--ink-soft);
 }
 
-.link-btn {
-    background: none;
-    border: none;
-    color: #1f6f5c;
-    font-weight: bold;
-    cursor: pointer;
-    padding: 0;
-    font-size: inherit;
-}
-
-/* ===== Signed-in header ===== */
-.user-menu {
-    display: flex;
-    align-items: center;
+.post-job-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
-    color: #444;
 }
 
-/* ===== Worker's own claim and owner contact info ===== */
-.my-claim {
-    color: #1f6f5c;
-    font-weight: bold;
+.post-job-form h2,
+.post-job-form input[name="title"],
+.post-job-form textarea,
+.post-job-form button[type="submit"],
+.post-job-form .success-message,
+.post-job-form .error-list {
+    grid-column: 1 / -1;
 }
 
-.worker-phone {
-    color: #1f6f5c;
-    font-weight: bold;
-    text-decoration: none;
+.post-job-form button[type="submit"] {
+    justify-self: start;
+    padding: 12px 28px;
+}
+
+/* ===== Messages ===== */
+.success-message,
+.error-message,
+.error-list {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+}
+
+.success-message {
+    background-color: var(--crew-tint);
+    color: var(--crew-dark);
+    font-weight: 600;
+}
+
+.error-message,
+.error-list {
+    background-color: var(--danger-tint);
+    color: var(--danger);
+}
+
+.error-list {
+    padding-left: 32px;
 }
 
 /* ===== Company search ===== */
-.company-search {
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 32px;
-}
-
-.company-search h2 {
-    margin-top: 0;
-}
-
 .search-bar {
     display: flex;
     gap: 8px;
-    margin-bottom: 12px;
-}
-
-.search-bar input {
-    flex: 1;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 1rem;
-}
-
-.search-bar button,
-.follow-btn,
-.unfollow-btn {
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.search-bar button,
-.follow-btn {
-    background-color: #1f6f5c;
-    color: white;
-}
-
-.unfollow-btn {
-    background-color: #eee;
-    color: #444;
-}
-
-.follow-btn:disabled,
-.unfollow-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+    margin: 12px 0;
 }
 
 .following-list {
-    color: #1f6f5c;
-    font-weight: bold;
+    margin: 0 0 12px;
+    color: var(--crew-dark);
+    font-weight: 600;
 }
 
 .business-list {
     list-style: none;
-    padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    padding: 0;
 }
 
 .business-item {
@@ -398,18 +343,322 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    border: 1px solid #eee;
-    border-radius: 8px;
-    padding: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
 }
 
 .business-item h3 {
-    margin: 0 0 4px;
+    font-size: 1.125rem;
 }
 
 .business-item p {
+    margin: 2px 0 0;
+    color: var(--ink-soft);
+}
+
+/* ===== Job tickets =====
+   Each job is drawn as a work ticket: a date stub on the left, torn off
+   along a perforated line, and a row of crew slots showing who holds each spot. */
+.job-list {
+    list-style: none;
     margin: 0;
-    color: #555;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.job-ticket {
+    --stub-color: var(--crew);
+    --stub-ink: white;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--stub-width) 1fr;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.job-ticket.status-pending-approval {
+    --stub-color: var(--caution);
+    --stub-ink: var(--ink);
+}
+
+.job-ticket.status-filled {
+    --stub-color: var(--ink);
+}
+
+/* Half-circle notches at both ends of the perforation */
+.job-ticket::before,
+.job-ticket::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--stub-width) - 8px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--line);
+}
+
+.job-ticket::before {
+    top: -9px;
+}
+
+.job-ticket::after {
+    bottom: -9px;
+}
+
+.ticket-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 4px;
+    background: var(--stub-color);
+    color: var(--stub-ink);
+    border-radius: var(--radius) 0 0 var(--radius);
+    border-right: 2px dashed var(--paper);
+    font-family: var(--font-display);
+    line-height: 1;
+}
+
+.stub-weekday,
+.stub-month {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.stub-day {
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin: 4px 0;
+}
+
+.ticket-body {
+    padding: 18px 20px 20px 24px;
+    min-width: 0;
+}
+
+.ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.ticket-title {
+    font-size: 1.375rem;
+}
+
+.ticket-business {
+    margin: 2px 0 0;
+    color: var(--ink-soft);
+    font-weight: 500;
+}
+
+.job-status {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+}
+
+.job-status.open {
+    color: var(--crew-dark);
+    background: var(--crew-tint);
+}
+
+.job-status.pending-approval {
+    color: var(--caution-ink);
+    background: var(--caution-tint);
+}
+
+.job-status.filled {
+    color: var(--ink);
+    border-color: var(--ink);
+}
+
+.ticket-details {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: start;
+    gap: 4px 28px;
+    margin: 16px 0;
+}
+
+.ticket-details div {
+    min-width: 0;
+}
+
+.ticket-details dt {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+}
+
+.ticket-details dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.ticket-description {
+    margin: 0 0 16px;
+    color: var(--ink-soft);
+    max-width: 60ch;
+}
+
+/* ===== Crew slots ===== */
+.crew-slots {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 0;
+    border-top: 1px dashed var(--line);
+}
+
+.slot {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.slot.approved {
+    background: var(--crew);
+    color: white;
+}
+
+.slot.approved::after {
+    content: '✓';
+}
+
+.slot.pending {
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--caution),
+        var(--caution) 4px,
+        var(--caution-tint) 4px,
+        var(--caution-tint) 8px
+    );
+}
+
+.slot.open {
+    border: 2px dashed var(--ink-soft);
+    opacity: 0.6;
+}
+
+.slot-summary {
+    margin-left: 6px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}
+
+/* ===== Workers on a ticket ===== */
+.spot-holders {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+}
+
+.spot-holder {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--paper);
+}
+
+.spot-holder .worker {
+    font-weight: 600;
+}
+
+.claim-status {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+}
+
+.claim-status.pending {
+    background: var(--caution-tint);
+    color: var(--caution-ink);
+}
+
+.claim-status.approved {
+    background: var(--crew-tint);
+    color: var(--crew-dark);
+}
+
+.worker-phone {
+    color: var(--crew-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.worker-phone:hover {
+    text-decoration: underline;
+}
+
+.review-buttons {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.review-buttons button {
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.approve-btn {
+    background: var(--crew);
+    color: white;
+    border: 1px solid var(--crew);
+}
+
+.decline-btn {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+
+.waitlist {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    color: var(--caution-ink);
+}
+
+/* ===== Ticket actions ===== */
+.ticket-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.my-claim {
+    font-weight: 600;
+    color: var(--crew-dark);
+}
+
+.job-filled-note {
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.ticket-body > .success-message,
+.ticket-body > .error-message {
+    margin-top: 12px;
 }
 
 /* ===== Notification bell ===== */
@@ -419,36 +668,47 @@ body {
 
 .bell-btn {
     position: relative;
-    background: none;
-    border: none;
-    font-size: 1.4rem;
-    cursor: pointer;
-    padding: 4px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--ink);
+}
+
+.bell-btn svg {
+    width: 20px;
+    height: 20px;
 }
 
 .unread-badge {
     position: absolute;
     top: -4px;
-    right: -6px;
-    background-color: #b3261e;
+    right: -4px;
+    min-width: 20px;
+    padding: 1px 5px;
+    background: var(--danger);
     color: white;
-    font-size: 0.7rem;
-    font-weight: bold;
-    border-radius: 10px;
-    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
 }
 
 .notification-panel {
     position: absolute;
     right: 0;
-    top: 100%;
-    width: 320px;
-    max-height: 400px;
+    top: calc(100% + 8px);
+    width: min(340px, 90vw);
+    max-height: 420px;
     overflow-y: auto;
-    background: white;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(29, 36, 51, 0.18);
     z-index: 10;
 }
 
@@ -459,12 +719,13 @@ body {
 }
 
 .notification {
-    padding: 10px 14px;
-    border-bottom: 1px solid #eee;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--paper);
 }
 
 .notification.unread {
-    background-color: #eef7f3;
+    background: var(--crew-tint);
+    box-shadow: inset 3px 0 0 var(--crew);
 }
 
 .notification p {
@@ -472,12 +733,55 @@ body {
 }
 
 .notification time {
-    font-size: 0.8rem;
-    color: #777;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
 }
 
 .no-notifications {
-    padding: 14px;
     margin: 0;
-    color: #666;
+    padding: 16px;
+    color: var(--ink-soft);
+}
+
+/* ===== Small screens ===== */
+@media (max-width: 600px) {
+    .post-job-form,
+    .role-choice {
+        grid-template-columns: 1fr;
+    }
+
+    .ticket-details {
+        grid-template-columns: repeat(2, auto);
+    }
+
+    .ticket-body {
+        padding: 16px;
+    }
+
+    :root {
+        --stub-width: 64px;
+    }
+
+    .stub-day {
+        font-size: 1.875rem;
+    }
+
+    .user-info {
+        display: none;
+    }
+
+    .notification-panel {
+        position: fixed;
+        top: 72px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+
+    }
 }
