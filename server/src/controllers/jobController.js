@@ -1,4 +1,5 @@
 const jobService = require('../services/jobService');
+const { sendError } = require('../utils/sendError');
 
 function sendError(res, error) {
     if (error.status) {
