@@ -21,4 +21,16 @@ app.use('/api/notifications', notificationRoutes);
 app.get('/', (req, res) => {
     res.send('QuickCrew API is running');
 });
+app.use((req, res) => {
+    res.status(404).json({ error: 'Route not found.' });
+});
+
+// Express treats a middleware with 4 parameters as the error handler, so next has to stay even though it's unused
+app.use((error, req, res, next) => {
+    if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({ error: 'Request body is not valid JSON.' });
+    }
+    console.error(error);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
 module.exports = app;
