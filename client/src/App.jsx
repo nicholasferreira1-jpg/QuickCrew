@@ -5,6 +5,8 @@ import JobList from './components/Joblist';
 import { fetchJobs, fetchMyJobs, fetchCurrentUser, getToken, saveToken, clearToken } from './services/api';
 import './App.css';
 import CompanySearch from './components/CompanySearch';
+import NotificationBell from './components/NotificationBell';
+import { connectSocket } from './services/socket';
 
 function App() {
     const [user, setUser] = useState(null);
@@ -12,6 +14,7 @@ function App() {
     const [jobs, setJobs] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [loadError, setLoadError] = useState('');
+    const [socket, setSocket] = useState(null);
 
     const isOwner = user?.role === 'owner';
 
@@ -69,6 +72,21 @@ function App() {
         restoreSession();
     }, []);
 
+    useEffect(() => {
+        if (!user) {
+            return;
+        }
+
+        const newSocket = connectSocket();
+        newSocket.on('jobs_changed', () => loadJobs(user));
+        setSocket(newSocket);
+
+        return () => {
+            newSocket.disconnect();
+            setSocket(null);
+        };
+    }, [user]);
+
     if (isCheckingSession) {
         return <main className="app"><p>Loading...</p></main>;
     }
@@ -89,6 +107,7 @@ function App() {
             <header className="app-header">
                 <h1>QuickCrew</h1>
                 <div className="user-menu">
+                    <NotificationBell key={user.id} socket={socket} />
                     <span>{user.name} · {isOwner ? user.business?.name : 'Worker'}</span>
                     <button className="link-btn" onClick={signOut}>Sign out</button>
                 </div>

@@ -1,6 +1,7 @@
 const { Job, Claim, Business, User } = require('../models');
 const { validateJobData } = require('./jobValidator');
 const { getJobSummary } = require('./claimRules');
+const { jobEvents, EVENTS } = require('../events/jobEvents');
 
 function createError(status, message, details) {
     const error = new Error(message);
@@ -29,7 +30,9 @@ async function createJob(data, ownerId) {
         throw createError(400, 'Invalid job data', errors);
     }
 
-    return Job.create(jobData);
+    const job = await Job.create(jobData);
+    await jobEvents.notify(EVENTS.JOB_POSTED, { job });
+    return job;
 }
 
 async function getAllJobs() {
