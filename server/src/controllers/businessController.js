@@ -1,5 +1,6 @@
 const businessService = require('../services/businessService');
 const { sendError } = require('../utils/sendError');
+const { readId } = require('../utils/readId');
 
 async function listBusinesses(req, res) {
     try {
@@ -19,7 +20,7 @@ async function listFollowing(req, res) {
 
 async function handleFollow(req, res) {
     try {
-        await businessService.followBusiness(req.user.id, Number(req.params.id));
+        await businessService.followBusiness(req.user.id, readId(req));
         res.status(201).json({ message: 'Following.' });
     } catch (error) {
         sendError(res, error);
@@ -28,7 +29,7 @@ async function handleFollow(req, res) {
 
 async function handleUnfollow(req, res) {
     try {
-        await businessService.unfollowBusiness(req.user.id, Number(req.params.id));
+        await businessService.unfollowBusiness(req.user.id, readId(req));
         res.json({ message: 'Unfollowed.' });
     } catch (error) {
         sendError(res, error);
