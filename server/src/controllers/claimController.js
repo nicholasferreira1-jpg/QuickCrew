@@ -1,56 +1,28 @@
-// Controller Layer: handles claim requests and send responses.
 const claimService = require('../services/claimService');
-
-function readId(req) {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id < 1) {
-        throw Object.assign(new Error('Invalid ID.'), { status: 400 });
-    }
-    return id;
-}
+const { sendError } = require('../utils/sendError');
+const { readId } = require('../utils/readId');
 
 async function postClaim(req, res) {
     try {
-        const jobId = readId(req);
-        const result = await claimService.claimSpot(jobId, req.user);
-        res.status(201).json(result);
-
+        res.status(201).json(await claimService.claimSpot(readId(req), req.user));
     } catch (error) {
-        if (error.status) {
-            return res.status(error.status).json({ error: error.message })
-        }
-
-        console.error(error);
-        res.status(500).json({ error: 'Something went wrong. Please try again'});
+        sendError(res, error);
     }
 }
 
 async function handleReviewClaim(req, res) {
-    try{
-        const claimId = readId(req);
-        const result = await claimService.reviewClaim(claimId, req.body.action, req.user);
-        res.json(result);
-    }   catch (error) {
-        if( error.status) {
-            return res.status(error.status).json({ error: error.message});
-
-        }
-        console.error(error);
-        res.status(500).json({ error: 'Something went wrong. Please try again.'});
+    try {
+        res.json(await claimService.reviewClaim(readId(req), req.body.action, req.user));
+    } catch (error) {
+        sendError(res, error);
     }
-
 }
 
 async function handleCancelClaim(req, res) {
     try {
-        const result = await claimService.cancelClaim(readId(req), req.user);
-        res.json(result);
+        res.json(await claimService.cancelClaim(readId(req), req.user));
     } catch (error) {
-        if (error.status) {
-            return res.status(error.status).json({ error: error.message });
-        }
-        console.error(error);
-        res.status(500).json({ error: 'Something went wrong. Please try again.' });
+        sendError(res, error);
     }
 }
 

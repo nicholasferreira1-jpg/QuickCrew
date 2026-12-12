@@ -1,4 +1,3 @@
-// Database connection
 // Uses PostgreSQL in production (DATABASE_URL) and SQLite for local development.
 require('dotenv').config({ quiet: true });
 const { Sequelize } = require('sequelize');

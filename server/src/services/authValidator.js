@@ -1,4 +1,3 @@
-// Business logic: checks sign-up data before an account is created.
 // Returns a list of error messages. An empty list means the data is valid.
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

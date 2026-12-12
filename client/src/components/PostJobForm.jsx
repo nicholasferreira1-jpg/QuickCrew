@@ -1,4 +1,3 @@
-// View component: lets a business owner post a new job.
 import { useState } from 'react';
 import { createJob } from '../services/api';
 
@@ -25,7 +24,6 @@ function PostJobForm({ onJobPosted }) {
     const [successMessage, setSuccessMessage] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Updates the matching field whenever the user types
     function handleChange(event) {
         const { name, value } = event.target;
         setFormData({ ...formData, [name]: value });

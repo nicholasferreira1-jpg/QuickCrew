@@ -1,4 +1,3 @@
-// Sets up the Express app and its routes. 
 const express = require('express');
 const cors = require('cors');
 const jobRoutes = require('./routes/jobRoutes');

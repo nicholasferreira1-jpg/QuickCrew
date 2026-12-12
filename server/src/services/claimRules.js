@@ -1,7 +1,4 @@
-// Business logic: rules for claiming a spot on a job or joining the waitlist.
 // These functions only use plain data (no database), so they are easy to unit test.
-
-// Claims that are holding a spot. 'approved' will be used in FP-11.
 const SPOT_HOLDING_STATUSES = ['pending', 'approved'];
 
 function isHoldingSpot(claim) {
@@ -39,7 +36,6 @@ function getClaimStatus(job, claims) {
     return countSpotsTaken(claims) < job.spotsNeeded ? 'pending' : 'waitlisted';
 }
 
-// Returns the workers place in line
 function getWaitlistSpot(claims, workerId) {
     const waitlisted = claims.filter(claim => claim.status === 'waitlisted');
     const index = waitlisted.findIndex(claim => claim.workerId === workerId);
@@ -58,7 +54,6 @@ function getJobSummary(job, claims) {
     }
 }
 
-// Decides whether the owner can approve or decline this claim.
 function canReviewClaim(claim) {
     if (claim.status === 'waitlisted') {
         return ' Only workers holding a spot can be reviewed. ';
@@ -71,7 +66,6 @@ function canReviewClaim(claim) {
     return null;
 }
 
-// Returns the first waitlisted claim (next in line), or null if nobody is waiting.
 function getNextInLine(claims) {
     return claims.find(claim => claim.status === 'waitlisted') || null;
 }

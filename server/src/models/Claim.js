@@ -1,4 +1,3 @@
-// Model Layer : one row per worker who claimed a spot ona  job. 
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 

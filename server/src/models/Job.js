@@ -1,10 +1,7 @@
-// Model layer (MVC): defines how a job is stored in the database.
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
 const Job = sequelize.define('Job', {
-    // For the MVP, jobs store the business name directly.
-    // In Sprint 2 this becomes a link to the Businesses table.
     businessName: { type: DataTypes.STRING, allowNull: false },
     businessId: { type: DataTypes.INTEGER },
     title: { type: DataTypes.STRING, allowNull: false },
