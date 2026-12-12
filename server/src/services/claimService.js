@@ -46,7 +46,6 @@ async function claimSpot(jobId, worker) {
 
 const reviewActions = ['approve', 'decline'];
 
-// Owner approves or declines a worker holding a spot.
 // On decline, the first worker on the waitlist moves into the spot.
 async function reviewClaim(claimId, action, owner) {
     if (!reviewActions.includes(action)) {
